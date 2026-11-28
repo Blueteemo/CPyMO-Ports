@@ -243,12 +243,25 @@ const cpymo_localization enu = {
 	"Are you sure you want to quit the game?"
 };
 
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+#include "cpymo_mac_japanese.h"
+#endif
+
 #ifndef CPYMO_LANG
 #define CPYMO_LANG chs
 #endif
 
 const cpymo_localization *cpymo_localization_get(struct cpymo_engine *e)
 {
-	return &CPYMO_LANG;
+	#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    const char *locale = getenv("CPYMO_UI_LANGUAGE");
+    if (locale) {
+        if (!strcmp(locale, "en")) return &enu;
+        if (!strcmp(locale, "ja")) return &jpn;
+        if (!strcmp(locale, "zh-Hant")) return &cht;
+        if (!strcmp(locale, "zh-Hans")) return &chs;
+    }
+#endif
+    return &CPYMO_LANG;
 }
 

@@ -1,0 +1,777 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>en</key>
+	<dict>
+		<key>macOS 客户端　千岚之夏
+原引擎　Seng Jik 与贡献者
+开源许可　AGPL v3</key>
+		<string>macOS client: 千岚之夏
+Original engine: Seng Jik and contributors
+License: AGPL v3</string>
+		<key>上方</key>
+		<string>Top</string>
+		<key>上次游玩</key>
+		<string>Last Played</string>
+		<key>下方</key>
+		<string>Bottom</string>
+		<key>下次启动游戏时生效</key>
+		<string>Applies the next time you launch a game</string>
+		<key>今天</key>
+		<string>Today</string>
+		<key>从游戏库移除</key>
+		<string>Remove from Library</string>
+		<key>位置</key>
+		<string>Locations</string>
+		<key>先添加一款游戏，或者把存放多款游戏的目录加进来。</key>
+		<string>Add a game, or add a folder containing multiple games.</string>
+		<key>全屏平铺</key>
+		<string>Full Screen Tile</string>
+		<key>全选</key>
+		<string>Select All</string>
+		<key>全部显示</key>
+		<string>Show All</string>
+		<key>全部游戏</key>
+		<string>All Games</string>
+		<key>共 %lld 款</key>
+		<string>%lld games</string>
+		<key>共 1 款</key>
+		<string>1 game</string>
+		<key>关于 CPyMO</key>
+		<string>About CPyMO</string>
+		<key>关闭窗口</key>
+		<string>Close Window</string>
+		<key>列表</key>
+		<string>List</string>
+		<key>刚刚</key>
+		<string>Just Now</string>
+		<key>剪切</key>
+		<string>Cut</string>
+		<key>双击游戏即可开始</key>
+		<string>Double-click a game to play</string>
+		<key>右侧</key>
+		<string>Right</string>
+		<key>启动失败：%@</key>
+		<string>Could not launch the game: %@</string>
+		<key>图标</key>
+		<string>Icons</string>
+		<key>在 Finder 中显示</key>
+		<string>Show in Finder</string>
+		<key>填满</key>
+		<string>Fill</string>
+		<key>填满／居中</key>
+		<string>Fill / Center</string>
+		<key>复制</key>
+		<string>Copy</string>
+		<key>外观</key>
+		<string>Appearance</string>
+		<key>外观：%@</key>
+		<string>Appearance: %@</string>
+		<key>好</key>
+		<string>OK</string>
+		<key>字体</key>
+		<string>Font</string>
+		<key>字体预览</key>
+		<string>Font Preview</string>
+		<key>将全部窗口置于最前</key>
+		<string>Bring All to Front</string>
+		<key>将窗口拼贴到屏幕右侧</key>
+		<string>Tile Window to Right of Screen</string>
+		<key>将窗口拼贴到屏幕左侧</key>
+		<string>Tile Window to Left of Screen</string>
+		<key>居中</key>
+		<string>Center</string>
+		<key>左侧</key>
+		<string>Left</string>
+		<key>已导入字体</key>
+		<string>Imported Fonts</string>
+		<key>已打开的游戏需重新启动，游戏对白和字体不变</key>
+		<string>Reopen any running game to update its menus. Game dialogue and fonts stay unchanged.</string>
+		<key>帮助</key>
+		<string>Help</string>
+		<key>开始游戏</key>
+		<string>Play Game</string>
+		<key>恢复原大小</key>
+		<string>Return to Previous Size</string>
+		<key>打开 CPyMO 设置</key>
+		<string>Open CPyMO Settings</string>
+		<key>拼写和语法</key>
+		<string>Spelling and Grammar</string>
+		<key>按上次游玩排序</key>
+		<string>Sort by Last Played</string>
+		<key>排列</key>
+		<string>Arrange</string>
+		<key>搜索框闲置占位</key>
+		<string>Search</string>
+		<key>搜索游戏</key>
+		<string>Search Games</string>
+		<key>撤销</key>
+		<string>Undo</string>
+		<key>文件</key>
+		<string>File</string>
+		<key>文件夹</key>
+		<string>Folder</string>
+		<key>新建窗口</key>
+		<string>New Window</string>
+		<key>无法为游戏窗口准备签名。</key>
+		<string>Could not sign the game runner.</string>
+		<key>无法打开游戏</key>
+		<string>Could not open the game</string>
+		<key>无法添加字体</key>
+		<string>Could Not Add Font</string>
+		<key>无法读取这个字体文件。</key>
+		<string>Could not read this font file.</string>
+		<key>昨天</key>
+		<string>Yesterday</string>
+		<key>显示</key>
+		<string>View</string>
+		<key>显示或隐藏游戏详情</key>
+		<string>Show or Hide Game Details</string>
+		<key>更多操作</key>
+		<string>More Actions</string>
+		<key>替换</key>
+		<string>Substitutions</string>
+		<key>最小化</key>
+		<string>Minimize</string>
+		<key>最近游玩</key>
+		<string>Recently Played</string>
+		<key>服务</key>
+		<string>Services</string>
+		<key>朗读</key>
+		<string>Speech</string>
+		<key>未游玩</key>
+		<string>Not Played</string>
+		<key>查找</key>
+		<string>Find</string>
+		<key>没有找到匹配的游戏</key>
+		<string>No Matching Games</string>
+		<key>浅色</key>
+		<string>Light</string>
+		<key>浏览</key>
+		<string>Browse</string>
+		<key>深色</key>
+		<string>Dark</string>
+		<key>添加</key>
+		<string>Add</string>
+		<key>添加字体…</key>
+		<string>Add Font…</string>
+		<key>添加游戏</key>
+		<string>Add Game</string>
+		<key>添加游戏…</key>
+		<string>Add Game…</string>
+		<key>添加游戏目录</key>
+		<string>Add Game Folder</string>
+		<key>添加游戏目录…</key>
+		<string>Add Game Folder…</string>
+		<key>清除搜索</key>
+		<string>Clear Search</string>
+		<key>游戏</key>
+		<string>Game</string>
+		<key>游戏字体</key>
+		<string>Game Font</string>
+		<key>游戏库</key>
+		<string>Game Library</string>
+		<key>游戏库还是空的</key>
+		<string>Your Library Is Empty</string>
+		<key>游戏显示方式</key>
+		<string>Game View</string>
+		<key>游戏目录暂不可用</key>
+		<string>Game Folder Unavailable</string>
+		<key>游戏目录暂不可用。</key>
+		<string>The game folder is unavailable.</string>
+		<key>游戏详情</key>
+		<string>Game Details</string>
+		<key>游戏运行中</key>
+		<string>Game Running</string>
+		<key>演示版只展示界面，不会写入游戏库。</key>
+		<string>This preview does not change your game library.</string>
+		<key>点击或拖动切换列表与图标</key>
+		<string>Click or drag to switch between List and Icons</string>
+		<key>界面语言</key>
+		<string>Interface Language</string>
+		<key>确定</key>
+		<string>OK</string>
+		<key>移到屏幕右侧</key>
+		<string>Move to Right Side of Screen</string>
+		<key>移到屏幕左侧</key>
+		<string>Move to Left Side of Screen</string>
+		<key>移动与调整大小</key>
+		<string>Move &amp; Resize</string>
+		<key>移除游戏目录</key>
+		<string>Remove Game Folder</string>
+		<key>窗口</key>
+		<string>Window</string>
+		<key>粘贴</key>
+		<string>Paste</string>
+		<key>系统字体</key>
+		<string>System Fonts</string>
+		<key>编辑</key>
+		<string>Edit</string>
+		<key>缩放</key>
+		<string>Zoom</string>
+		<key>设置</key>
+		<string>Settings</string>
+		<key>设置…</key>
+		<string>Settings…</string>
+		<key>设置页面</key>
+		<string>Settings Page</string>
+		<key>请选择包含 gameconfig.txt 的单个游戏文件夹。要添加整个目录，请使用左侧「位置」的加号。</key>
+		<string>Choose a game folder containing gameconfig.txt. To add a whole directory, use the plus button next to Locations.</string>
+		<key>请选择可读的 TTF、OTF 或 TTC 字体文件（不超过 128 MB）。</key>
+		<string>Choose a readable TTF, OTF, or TTC font file no larger than 128 MB.</string>
+		<key>请选择存放游戏的上一级目录，而不是单个游戏文件夹。</key>
+		<string>Choose the parent folder that contains your games, not an individual game folder.</string>
+		<key>跟随系统</key>
+		<string>Follow System</string>
+		<key>还没有游玩记录</key>
+		<string>No Recently Played Games</string>
+		<key>这个目录没有游戏</key>
+		<string>No Games in This Folder</string>
+		<key>这是界面演示版，不能启动游戏。</key>
+		<string>This preview cannot launch games.</string>
+		<key>这款字体缺少部分示例字，游戏中可能无法显示</key>
+		<string>Some sample characters are missing from this font and may not appear in games</string>
+		<key>进入全屏</key>
+		<string>Enter Full Screen</string>
+		<key>进入或退出全屏</key>
+		<string>Enter or Exit Full Screen</string>
+		<key>退出 CPyMO</key>
+		<string>Quit CPyMO</string>
+		<key>退出全屏</key>
+		<string>Exit Full Screen</string>
+		<key>选择一个游戏查看详情</key>
+		<string>Select a game to see its details</string>
+		<key>选择存放游戏的目录</key>
+		<string>Choose a folder containing your games</string>
+		<key>选择游戏文件夹</key>
+		<string>Choose the game folder</string>
+		<key>通用</key>
+		<string>General</string>
+		<key>重做</key>
+		<string>Redo</string>
+		<key>隐藏 CPyMO</key>
+		<string>Hide CPyMO</string>
+		<key>隐藏其他应用</key>
+		<string>Hide Others</string>
+		<key>默认（苹方简体 常规）</key>
+		<string>Default (PingFang SC Regular)</string>
+		<key>（暂不可用）</key>
+		<string> (Unavailable)</string>
+	</dict>
+	<key>ja</key>
+	<dict>
+		<key>macOS 客户端　千岚之夏
+原引擎　Seng Jik 与贡献者
+开源许可　AGPL v3</key>
+		<string>macOS版：千岚之夏
+原エンジン：Seng Jikと貢献者
+ライセンス：AGPL v3</string>
+		<key>上方</key>
+		<string>上</string>
+		<key>上次游玩</key>
+		<string>最終プレイ</string>
+		<key>下方</key>
+		<string>下</string>
+		<key>下次启动游戏时生效</key>
+		<string>次回ゲームを起動したときに反映</string>
+		<key>今天</key>
+		<string>今日</string>
+		<key>从游戏库移除</key>
+		<string>ライブラリから削除</string>
+		<key>位置</key>
+		<string>場所</string>
+		<key>先添加一款游戏，或者把存放多款游戏的目录加进来。</key>
+		<string>ゲームを追加するか、複数のゲームが入ったフォルダを追加してください。</string>
+		<key>全屏平铺</key>
+		<string>フルスクリーンでタイル表示</string>
+		<key>全选</key>
+		<string>すべて選択</string>
+		<key>全部显示</key>
+		<string>すべてを表示</string>
+		<key>全部游戏</key>
+		<string>すべてのゲーム</string>
+		<key>共 %lld 款</key>
+		<string>%lld 本</string>
+		<key>共 1 款</key>
+		<string>1 本</string>
+		<key>关于 CPyMO</key>
+		<string>CPyMOについて</string>
+		<key>关闭窗口</key>
+		<string>ウインドウを閉じる</string>
+		<key>列表</key>
+		<string>リスト</string>
+		<key>刚刚</key>
+		<string>たった今</string>
+		<key>剪切</key>
+		<string>カット</string>
+		<key>双击游戏即可开始</key>
+		<string>ゲームをダブルクリックして起動</string>
+		<key>右侧</key>
+		<string>右</string>
+		<key>启动失败：%@</key>
+		<string>ゲームを起動できません：%@</string>
+		<key>图标</key>
+		<string>アイコン</string>
+		<key>在 Finder 中显示</key>
+		<string>Finderに表示</string>
+		<key>填满</key>
+		<string>画面いっぱいにする</string>
+		<key>填满／居中</key>
+		<string>画面いっぱい／中央</string>
+		<key>复制</key>
+		<string>コピー</string>
+		<key>外观</key>
+		<string>外観</string>
+		<key>外观：%@</key>
+		<string>外観：%@</string>
+		<key>好</key>
+		<string>OK</string>
+		<key>字体</key>
+		<string>フォント</string>
+		<key>字体预览</key>
+		<string>フォントプレビュー</string>
+		<key>将全部窗口置于最前</key>
+		<string>すべてを手前に移動</string>
+		<key>将窗口拼贴到屏幕右侧</key>
+		<string>画面右側にタイル表示</string>
+		<key>将窗口拼贴到屏幕左侧</key>
+		<string>画面左側にタイル表示</string>
+		<key>居中</key>
+		<string>中央に配置</string>
+		<key>左侧</key>
+		<string>左</string>
+		<key>已导入字体</key>
+		<string>読み込んだフォント</string>
+		<key>已打开的游戏需重新启动，游戏对白和字体不变</key>
+		<string>起動中のゲームには、開き直すと反映されます。ゲームの台詞やフォントは変わりません。</string>
+		<key>帮助</key>
+		<string>ヘルプ</string>
+		<key>开始游戏</key>
+		<string>ゲームを起動</string>
+		<key>恢复原大小</key>
+		<string>以前のサイズに戻す</string>
+		<key>打开 CPyMO 设置</key>
+		<string>CPyMOの設定を開く</string>
+		<key>拼写和语法</key>
+		<string>スペルと文法</string>
+		<key>按上次游玩排序</key>
+		<string>最終プレイ順に並べ替え</string>
+		<key>排列</key>
+		<string>配置</string>
+		<key>搜索框闲置占位</key>
+		<string>ゲーム検索</string>
+		<key>搜索游戏</key>
+		<string>ゲームを検索</string>
+		<key>撤销</key>
+		<string>取り消す</string>
+		<key>文件</key>
+		<string>ファイル</string>
+		<key>文件夹</key>
+		<string>フォルダ</string>
+		<key>新建窗口</key>
+		<string>新規ウインドウ</string>
+		<key>无法为游戏窗口准备签名。</key>
+		<string>ゲーム起動用アプリに署名できません。</string>
+		<key>无法打开游戏</key>
+		<string>ゲームを開けません</string>
+		<key>无法添加字体</key>
+		<string>フォントを追加できません</string>
+		<key>无法读取这个字体文件。</key>
+		<string>このフォントファイルを読み取れません。</string>
+		<key>昨天</key>
+		<string>昨日</string>
+		<key>显示</key>
+		<string>表示</string>
+		<key>显示或隐藏游戏详情</key>
+		<string>ゲーム詳細の表示／非表示</string>
+		<key>更多操作</key>
+		<string>その他の操作</string>
+		<key>替换</key>
+		<string>置換</string>
+		<key>最小化</key>
+		<string>しまう</string>
+		<key>最近游玩</key>
+		<string>最近プレイ</string>
+		<key>服务</key>
+		<string>サービス</string>
+		<key>朗读</key>
+		<string>スピーチ</string>
+		<key>未游玩</key>
+		<string>未プレイ</string>
+		<key>查找</key>
+		<string>検索</string>
+		<key>没有找到匹配的游戏</key>
+		<string>一致するゲームがありません</string>
+		<key>浅色</key>
+		<string>ライト</string>
+		<key>浏览</key>
+		<string>ブラウズ</string>
+		<key>深色</key>
+		<string>ダーク</string>
+		<key>添加</key>
+		<string>追加</string>
+		<key>添加字体…</key>
+		<string>フォントを追加…</string>
+		<key>添加游戏</key>
+		<string>ゲームを追加</string>
+		<key>添加游戏…</key>
+		<string>ゲームを追加…</string>
+		<key>添加游戏目录</key>
+		<string>ゲームフォルダを追加</string>
+		<key>添加游戏目录…</key>
+		<string>ゲームフォルダを追加…</string>
+		<key>清除搜索</key>
+		<string>検索を消去</string>
+		<key>游戏</key>
+		<string>ゲーム</string>
+		<key>游戏字体</key>
+		<string>ゲームフォント</string>
+		<key>游戏库</key>
+		<string>ゲームライブラリ</string>
+		<key>游戏库还是空的</key>
+		<string>ライブラリにゲームがありません</string>
+		<key>游戏显示方式</key>
+		<string>ゲームの表示形式</string>
+		<key>游戏目录暂不可用</key>
+		<string>ゲームフォルダを利用できません</string>
+		<key>游戏目录暂不可用。</key>
+		<string>ゲームフォルダを利用できません。</string>
+		<key>游戏详情</key>
+		<string>ゲーム詳細</string>
+		<key>游戏运行中</key>
+		<string>ゲーム実行中</string>
+		<key>演示版只展示界面，不会写入游戏库。</key>
+		<string>プレビュー版ではゲームライブラリは変更されません。</string>
+		<key>点击或拖动切换列表与图标</key>
+		<string>クリックまたはドラッグしてリストとアイコンを切り替え</string>
+		<key>界面语言</key>
+		<string>表示言語</string>
+		<key>确定</key>
+		<string>OK</string>
+		<key>移到屏幕右侧</key>
+		<string>画面右側に移動</string>
+		<key>移到屏幕左侧</key>
+		<string>画面左側に移動</string>
+		<key>移动与调整大小</key>
+		<string>移動とサイズ変更</string>
+		<key>移除游戏目录</key>
+		<string>ゲームフォルダを削除</string>
+		<key>窗口</key>
+		<string>ウインドウ</string>
+		<key>粘贴</key>
+		<string>ペースト</string>
+		<key>系统字体</key>
+		<string>システムフォント</string>
+		<key>编辑</key>
+		<string>編集</string>
+		<key>缩放</key>
+		<string>拡大／縮小</string>
+		<key>设置</key>
+		<string>設定</string>
+		<key>设置…</key>
+		<string>設定…</string>
+		<key>设置页面</key>
+		<string>設定ページ</string>
+		<key>请选择包含 gameconfig.txt 的单个游戏文件夹。要添加整个目录，请使用左侧「位置」的加号。</key>
+		<string>gameconfig.txt のあるゲームフォルダを選択してください。フォルダごと追加するには「場所」の＋を使います。</string>
+		<key>请选择可读的 TTF、OTF 或 TTC 字体文件（不超过 128 MB）。</key>
+		<string>読み取り可能な128 MB以下のTTF、OTF、TTCフォントを選択してください。</string>
+		<key>请选择存放游戏的上一级目录，而不是单个游戏文件夹。</key>
+		<string>個別のゲームフォルダではなく、その親フォルダを選択してください。</string>
+		<key>跟随系统</key>
+		<string>システムに従う</string>
+		<key>还没有游玩记录</key>
+		<string>最近プレイしたゲームはありません</string>
+		<key>这个目录没有游戏</key>
+		<string>このフォルダにゲームがありません</string>
+		<key>这是界面演示版，不能启动游戏。</key>
+		<string>プレビュー版ではゲームを起動できません。</string>
+		<key>这款字体缺少部分示例字，游戏中可能无法显示</key>
+		<string>このフォントには一部のサンプル文字がなく、ゲーム内で表示できないことがあります</string>
+		<key>进入全屏</key>
+		<string>フルスクリーンにする</string>
+		<key>进入或退出全屏</key>
+		<string>フルスクリーンの切り替え</string>
+		<key>退出 CPyMO</key>
+		<string>CPyMOを終了</string>
+		<key>退出全屏</key>
+		<string>フルスクリーンを解除</string>
+		<key>选择一个游戏查看详情</key>
+		<string>ゲームを選択すると詳細が表示されます</string>
+		<key>选择存放游戏的目录</key>
+		<string>ゲームを保存しているフォルダを選択</string>
+		<key>选择游戏文件夹</key>
+		<string>ゲームフォルダを選択</string>
+		<key>通用</key>
+		<string>一般</string>
+		<key>重做</key>
+		<string>やり直す</string>
+		<key>隐藏 CPyMO</key>
+		<string>CPyMOを隠す</string>
+		<key>隐藏其他应用</key>
+		<string>ほかを隠す</string>
+		<key>默认（苹方简体 常规）</key>
+		<string>デフォルト（PingFang SC 標準）</string>
+		<key>（暂不可用）</key>
+		<string>（利用不可）</string>
+	</dict>
+	<key>zh-Hant</key>
+	<dict>
+		<key>macOS 客户端　千岚之夏
+原引擎　Seng Jik 与贡献者
+开源许可　AGPL v3</key>
+		<string>macOS 用戶端　千岚之夏
+原始引擎　Seng Jik 與貢獻者
+開放原始碼授權　AGPL v3</string>
+		<key>上方</key>
+		<string>上方</string>
+		<key>上次游玩</key>
+		<string>上次遊玩</string>
+		<key>下方</key>
+		<string>下方</string>
+		<key>下次启动游戏时生效</key>
+		<string>下次啓動遊戲時生效</string>
+		<key>今天</key>
+		<string>今天</string>
+		<key>从游戏库移除</key>
+		<string>從遊戲庫移除</string>
+		<key>位置</key>
+		<string>位置</string>
+		<key>先添加一款游戏，或者把存放多款游戏的目录加进来。</key>
+		<string>先新增一款遊戲，或者把存放多款遊戲的資料夾加進來。</string>
+		<key>全屏平铺</key>
+		<string>全螢幕平鋪</string>
+		<key>全选</key>
+		<string>全選</string>
+		<key>全部显示</key>
+		<string>全部顯示</string>
+		<key>全部游戏</key>
+		<string>全部遊戲</string>
+		<key>共 %lld 款</key>
+		<string>共 %lld 款</string>
+		<key>共 1 款</key>
+		<string>共 1 款</string>
+		<key>关于 CPyMO</key>
+		<string>關於 CPyMO</string>
+		<key>关闭窗口</key>
+		<string>關閉視窗</string>
+		<key>列表</key>
+		<string>列表</string>
+		<key>刚刚</key>
+		<string>剛剛</string>
+		<key>剪切</key>
+		<string>剪下</string>
+		<key>双击游戏即可开始</key>
+		<string>雙擊遊戲即可開始</string>
+		<key>右侧</key>
+		<string>右側</string>
+		<key>启动失败：%@</key>
+		<string>啓動失敗：%@</string>
+		<key>图标</key>
+		<string>圖標</string>
+		<key>在 Finder 中显示</key>
+		<string>在 Finder 中顯示</string>
+		<key>填满</key>
+		<string>填滿</string>
+		<key>填满／居中</key>
+		<string>填滿／居中</string>
+		<key>复制</key>
+		<string>複製</string>
+		<key>外观</key>
+		<string>外觀</string>
+		<key>外观：%@</key>
+		<string>外觀：%@</string>
+		<key>好</key>
+		<string>好</string>
+		<key>字体</key>
+		<string>字體</string>
+		<key>字体预览</key>
+		<string>字體預覽</string>
+		<key>将全部窗口置于最前</key>
+		<string>將全部視窗置於最前</string>
+		<key>将窗口拼贴到屏幕右侧</key>
+		<string>將視窗拼貼到螢幕右側</string>
+		<key>将窗口拼贴到屏幕左侧</key>
+		<string>將視窗拼貼到螢幕左側</string>
+		<key>居中</key>
+		<string>居中</string>
+		<key>左侧</key>
+		<string>左側</string>
+		<key>已导入字体</key>
+		<string>已匯入字體</string>
+		<key>已打开的游戏需重新启动，游戏对白和字体不变</key>
+		<string>已開啟的遊戲需重新啟動，遊戲對白和字型不變</string>
+		<key>帮助</key>
+		<string>幫助</string>
+		<key>开始游戏</key>
+		<string>開始遊戲</string>
+		<key>恢复原大小</key>
+		<string>恢復原大小</string>
+		<key>打开 CPyMO 设置</key>
+		<string>打開 CPyMO 設定</string>
+		<key>拼写和语法</key>
+		<string>拼字與文法</string>
+		<key>按上次游玩排序</key>
+		<string>按上次遊玩排序</string>
+		<key>排列</key>
+		<string>排列</string>
+		<key>搜索框闲置占位</key>
+		<string>搜尋遊戲</string>
+		<key>搜索游戏</key>
+		<string>搜尋遊戲</string>
+		<key>撤销</key>
+		<string>撤銷</string>
+		<key>文件</key>
+		<string>檔案</string>
+		<key>文件夹</key>
+		<string>資料夾</string>
+		<key>新建窗口</key>
+		<string>新增視窗</string>
+		<key>无法为游戏窗口准备签名。</key>
+		<string>無法為遊戲視窗準備簽名。</string>
+		<key>无法打开游戏</key>
+		<string>無法打開遊戲</string>
+		<key>无法添加字体</key>
+		<string>無法新增字體</string>
+		<key>无法读取这个字体文件。</key>
+		<string>無法讀取這個字體檔案。</string>
+		<key>昨天</key>
+		<string>昨天</string>
+		<key>显示</key>
+		<string>顯示</string>
+		<key>显示或隐藏游戏详情</key>
+		<string>顯示或隱藏遊戲詳情</string>
+		<key>更多操作</key>
+		<string>更多操作</string>
+		<key>替换</key>
+		<string>替換</string>
+		<key>最小化</key>
+		<string>最小化</string>
+		<key>最近游玩</key>
+		<string>最近遊玩</string>
+		<key>服务</key>
+		<string>服務</string>
+		<key>朗读</key>
+		<string>朗讀</string>
+		<key>未游玩</key>
+		<string>尚未遊玩</string>
+		<key>查找</key>
+		<string>尋找</string>
+		<key>没有找到匹配的游戏</key>
+		<string>沒有找到匹配的遊戲</string>
+		<key>浅色</key>
+		<string>淺色</string>
+		<key>浏览</key>
+		<string>瀏覽</string>
+		<key>深色</key>
+		<string>深色</string>
+		<key>添加</key>
+		<string>新增</string>
+		<key>添加字体…</key>
+		<string>新增字體…</string>
+		<key>添加游戏</key>
+		<string>新增遊戲</string>
+		<key>添加游戏…</key>
+		<string>新增遊戲…</string>
+		<key>添加游戏目录</key>
+		<string>新增遊戲資料夾</string>
+		<key>添加游戏目录…</key>
+		<string>新增遊戲資料夾…</string>
+		<key>清除搜索</key>
+		<string>清除搜尋</string>
+		<key>游戏</key>
+		<string>遊戲</string>
+		<key>游戏字体</key>
+		<string>遊戲字體</string>
+		<key>游戏库</key>
+		<string>遊戲庫</string>
+		<key>游戏库还是空的</key>
+		<string>遊戲庫還是空的</string>
+		<key>游戏显示方式</key>
+		<string>遊戲顯示方式</string>
+		<key>游戏目录暂不可用</key>
+		<string>遊戲資料夾暫不可用</string>
+		<key>游戏目录暂不可用。</key>
+		<string>遊戲資料夾暫不可用。</string>
+		<key>游戏详情</key>
+		<string>遊戲詳情</string>
+		<key>游戏运行中</key>
+		<string>遊戲運行中</string>
+		<key>演示版只展示界面，不会写入游戏库。</key>
+		<string>演示版只展示介面，不會寫入遊戲庫。</string>
+		<key>点击或拖动切换列表与图标</key>
+		<string>點擊或拖動切換列表與圖標</string>
+		<key>界面语言</key>
+		<string>介面語言</string>
+		<key>确定</key>
+		<string>確定</string>
+		<key>移到屏幕右侧</key>
+		<string>移到螢幕右側</string>
+		<key>移到屏幕左侧</key>
+		<string>移到螢幕左側</string>
+		<key>移动与调整大小</key>
+		<string>移動與調整大小</string>
+		<key>移除游戏目录</key>
+		<string>移除遊戲資料夾</string>
+		<key>窗口</key>
+		<string>視窗</string>
+		<key>粘贴</key>
+		<string>貼上</string>
+		<key>系统字体</key>
+		<string>系統字體</string>
+		<key>编辑</key>
+		<string>編輯</string>
+		<key>缩放</key>
+		<string>縮放</string>
+		<key>设置</key>
+		<string>設定</string>
+		<key>设置…</key>
+		<string>設定⋯</string>
+		<key>设置页面</key>
+		<string>設定頁面</string>
+		<key>请选择包含 gameconfig.txt 的单个游戏文件夹。要添加整个目录，请使用左侧「位置」的加号。</key>
+		<string>請選擇包含 gameconfig.txt 的單個遊戲資料夾。要新增整個資料夾，請使用左側「位置」的加號。</string>
+		<key>请选择可读的 TTF、OTF 或 TTC 字体文件（不超过 128 MB）。</key>
+		<string>請選擇可讀的 TTF、OTF 或 TTC 字體檔案（不超過 128 MB）。</string>
+		<key>请选择存放游戏的上一级目录，而不是单个游戏文件夹。</key>
+		<string>請選擇存放遊戲的上一級資料夾，而不是單個遊戲資料夾。</string>
+		<key>跟随系统</key>
+		<string>跟隨系統</string>
+		<key>还没有游玩记录</key>
+		<string>還沒有遊玩記錄</string>
+		<key>这个目录没有游戏</key>
+		<string>這個資料夾沒有遊戲</string>
+		<key>这是界面演示版，不能启动游戏。</key>
+		<string>這是介面演示版，不能啓動遊戲。</string>
+		<key>这款字体缺少部分示例字，游戏中可能无法显示</key>
+		<string>這款字體缺少部分示例字，遊戲中可能無法顯示</string>
+		<key>进入全屏</key>
+		<string>進入全螢幕</string>
+		<key>进入或退出全屏</key>
+		<string>進入或退出全螢幕</string>
+		<key>退出 CPyMO</key>
+		<string>退出 CPyMO</string>
+		<key>退出全屏</key>
+		<string>退出全螢幕</string>
+		<key>选择一个游戏查看详情</key>
+		<string>選擇一個遊戲查看詳情</string>
+		<key>选择存放游戏的目录</key>
+		<string>選擇存放遊戲的資料夾</string>
+		<key>选择游戏文件夹</key>
+		<string>選擇遊戲資料夾</string>
+		<key>通用</key>
+		<string>通用</string>
+		<key>重做</key>
+		<string>重做</string>
+		<key>隐藏 CPyMO</key>
+		<string>隱藏 CPyMO</string>
+		<key>隐藏其他应用</key>
+		<string>隱藏其他應用</string>
+		<key>默认（苹方简体 常规）</key>
+		<string>預設（蘋方簡體 常規）</string>
+		<key>（暂不可用）</key>
+		<string>（暫不可用）</string>
+	</dict>
+</dict>
+</plist>

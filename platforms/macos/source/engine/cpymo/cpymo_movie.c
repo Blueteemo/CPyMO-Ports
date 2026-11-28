@@ -43,6 +43,9 @@ typedef struct {
 	bool no_more_content;
 	bool backend_inited;
 	bool skip_pressed;
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    bool mouse_started_in_movie;
+#endif
 
 	float current_time;
 	float video_current_frame_time;
@@ -146,6 +149,29 @@ RETRY: {
 	}
 } }
 
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+extern bool cpymo_macos_movie_contains_point(float, float);
+static bool cpymo_movie_mac_click_skip(cpymo_engine *e, cpymo_movie *m)
+{
+    const bool inside = e->input.mouse_position_useable &&
+        cpymo_macos_movie_contains_point(
+            e->input.mouse_x / e->gameconfig.imagesize_w,
+            e->input.mouse_y / e->gameconfig.imagesize_h);
+    if (CPYMO_INPUT_JUST_PRESSED(e, mouse_button))
+        m->mouse_started_in_movie = inside && !e->ignore_next_mouse_button_flag;
+    if (e->input.mouse_button && !inside) m->mouse_started_in_movie = false;
+    if (!e->input.mouse_button && e->prev_input.mouse_button) {
+        const bool skip = inside && m->mouse_started_in_movie;
+        m->mouse_started_in_movie = false;
+        if (skip) {
+            e->ignore_next_mouse_button_flag = true;
+            return true;
+        }
+    }
+    return false;
+}
+#endif
+
 static error_t cpymo_movie_update(cpymo_engine *e, void *ui_data, float dt)
 {
 	cpymo_movie *m = (cpymo_movie *)ui_data;
@@ -162,6 +188,13 @@ static error_t cpymo_movie_update(cpymo_engine *e, void *ui_data, float dt)
 	}
 
 #ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    if (cpymo_movie_mac_click_skip(e, m)) {
+        cpymo_ui_exit(e);
+        /* ui_exit syncs the normal input state; consume this mouse-up explicitly. */
+        e->prev_input.mouse_button = false;
+        e->ignore_next_mouse_button_flag = true;
+        return CPYMO_ERR_SUCC;
+    }
     if (CPYMO_INPUT_JUST_RELEASED(e, movie_skip)) {
 #else
     if (CPYMO_INPUT_JUST_RELEASED(e, skip)) {
@@ -264,6 +297,7 @@ error_t cpymo_movie_play(cpymo_engine * e, cpymo_str videoname)
 	m->backend_inited = false;
 #ifdef CPYMO_MAC_LIBRARY_PREVIEW
     m->skip_pressed = e->input.movie_skip;
+    m->mouse_started_in_movie = false;
 #else
     m->skip_pressed = e->input.skip;
 #endif

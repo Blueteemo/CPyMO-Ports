@@ -21,6 +21,7 @@ typedef struct {
 	bool skip : 1;
 #ifdef CPYMO_MAC_LIBRARY_PREVIEW
     bool movie_skip : 1;
+    bool game_menu : 1;
 #endif
 	bool hide_window : 1;
 } cpymo_input;

@@ -1,5 +1,20 @@
 #import <Cocoa/Cocoa.h>
 #include <stdio.h>
+static NSString *macLanguage(void) {
+    const char *raw = getenv("CPYMO_UI_LANGUAGE");
+    return raw ? [NSString stringWithUTF8String:raw] : @"zh-Hans";
+}
+static NSDictionary *macLanguages(void) {
+    static NSDictionary *languages;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSURL *url = [NSBundle.mainBundle URLForResource:@"UILanguages" withExtension:@"plist"];
+        if (url) languages = [NSDictionary dictionaryWithContentsOfURL:url];
+    });
+    return languages;
+}
+static NSString *macUI(NSString *key) { return macLanguages()[macLanguage()][key] ?: key; }
+
 @interface CPyMOGameMenu : NSObject
 - (void)showAbout:(id)sender;
 @end
@@ -11,7 +26,7 @@
     layout.alignment = NSTextAlignmentCenter;
     layout.lineSpacing = 5;
     NSAttributedString *credits = [[NSAttributedString alloc] initWithString:
-        [(c ?: @"") stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]
+        macUI([(c ?: @"") stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet])
         attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12], NSParagraphStyleAttributeName:layout}];
     NSURL *iconURL = [NSBundle.mainBundle URLForResource:@"CPyMO" withExtension:@"icns"];
     NSImage *icon = iconURL ? [[NSImage alloc] initWithContentsOfURL:iconURL] : nil;
@@ -48,9 +63,24 @@ static void cpymo_mac_translate_window_items(NSMenu *m) {
         @"Enter Full Screen": @"进入全屏", @"Exit Full Screen": @"退出全屏",
         @"Bring All to Front": @"将全部窗口置于最前"
     };
+    NSDictionary *aliases = @{
+        @"置中": @"居中", @"置於中央": @"居中", @"中央": @"居中",
+        @"充滿": @"填满", @"移動和調整大小": @"移动与调整大小",
+        @"全螢幕並排": @"全屏平铺", @"Tile Full Screen": @"全屏平铺",
+        @"結束全螢幕": @"退出全屏"
+    };
     for (NSMenuItem *item in m.itemArray) {
-        NSString *replacement = titles[item.title];
-        if (replacement) item.title = replacement;
+        NSString *key = titles[item.title] ?: aliases[item.title];
+        if (!key) {
+            for (NSString *candidate in titles.allValues) {
+                BOOL matches = [candidate isEqualToString:item.title];
+                for (NSDictionary *table in macLanguages().allValues) {
+                    if ([table[candidate] isEqualToString:item.title]) { matches = YES; break; }
+                }
+                if (matches) { key = candidate; break; }
+            }
+        }
+        if (key) item.title = macUI(key);
         cpymo_mac_translate_window_items(item.submenu);
     }
 }
@@ -69,18 +99,18 @@ void cpymo_mac_install_menus(void) {
         cpymo_mac_apply_game_icon();
         NSMenu *bar = [[NSMenu alloc] initWithTitle:@""];
         NSMenu *app = menu(bar, @"CPyMO");
-        add(app, @"隐藏 CPyMO", @selector(hide:), @"h", NSApp);
-        add(app, @"隐藏其他应用", @selector(hideOtherApplications:), @"h", NSApp).keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption;
-        add(app, @"全部显示", @selector(unhideAllApplications:), @"", NSApp);
+        add(app, macUI(@"隐藏 CPyMO"), @selector(hide:), @"h", NSApp);
+        add(app, macUI(@"隐藏其他应用"), @selector(hideOtherApplications:), @"h", NSApp).keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption;
+        add(app, macUI(@"全部显示"), @selector(unhideAllApplications:), @"", NSApp);
         [app addItem:[NSMenuItem separatorItem]];
-        add(app, @"退出 CPyMO", @selector(terminate:), @"q", NSApp);
-        NSMenu *window = menu(bar, @"窗口");
-        add(window, @"最小化", @selector(performMiniaturize:), @"m", nil);
-        add(window, @"缩放", @selector(performZoom:), @"", nil);
+        add(app, macUI(@"退出 CPyMO"), @selector(terminate:), @"q", NSApp);
+        NSMenu *window = menu(bar, macUI(@"窗口"));
+        add(window, macUI(@"最小化"), @selector(performMiniaturize:), @"m", nil);
+        add(window, macUI(@"缩放"), @selector(performZoom:), @"", nil);
         [window addItem:[NSMenuItem separatorItem]];
-        add(window, @"将全部窗口置于最前", @selector(arrangeInFront:), @"", NSApp);
-        NSMenu *help = menu(bar, @"帮助");
-        add(help, @"关于 CPyMO", @selector(showAbout:), @"", delegate);
+        add(window, macUI(@"将全部窗口置于最前"), @selector(arrangeInFront:), @"", NSApp);
+        NSMenu *help = menu(bar, macUI(@"帮助"));
+        add(help, macUI(@"关于 CPyMO"), @selector(showAbout:), @"", delegate);
         NSApp.mainMenu = bar;
         NSApp.windowsMenu = window;
         NSApp.helpMenu = help;
@@ -98,14 +128,14 @@ int cpymo_mac_verify_menus(void) {
     NSMenu *app = NSApp.mainMenu.itemArray.firstObject.submenu;
     NSMenu *help = NSApp.helpMenu;
     int ok = NSProcessInfo.processInfo.processName.length > 0 &&
-       [app.title isEqualToString:@"CPyMO"] && [help.title isEqualToString:@"帮助"] &&
-       [app itemWithTitle:@"关于 CPyMO"] == nil && [help itemWithTitle:@"关于 CPyMO"] != nil &&
+       [app.title isEqualToString:@"CPyMO"] && [help.title isEqualToString:macUI(@"帮助")] &&
+       [app itemWithTitle:macUI(@"关于 CPyMO")] == nil && [help itemWithTitle:macUI(@"关于 CPyMO")] != nil &&
        [help itemWithTitle:@"CPyMO 帮助"] == nil;
     NSMenu *test = [[NSMenu alloc] init];
     NSMenuItem *fill = [test addItemWithTitle:@"Fill" action:@selector(zoom:) keyEquivalent:@""];
     NSMenuItem *center = [test addItemWithTitle:@"Center" action:@selector(center) keyEquivalent:@""];
     cpymo_mac_translate_window_items(test);
-    ok = ok && [fill.title isEqualToString:@"填满"] && [center.title isEqualToString:@"居中"]
+    ok = ok && [fill.title isEqualToString:macUI(@"填满")] && [center.title isEqualToString:macUI(@"居中")]
         && fill.action == @selector(zoom:) && center.action == @selector(center);
     if (ok) puts("PASS: CPyMO game menu, About under Help, Fill and Center translated without changing actions");
     return ok;

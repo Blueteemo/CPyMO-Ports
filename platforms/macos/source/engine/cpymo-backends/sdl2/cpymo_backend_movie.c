@@ -105,6 +105,19 @@ void cpymo_backend_movie_update_yuv_surface(
 	SDL_UpdateYUVTexture(tex, NULL, (const Uint8 *)y, (int)y_pitch, (const Uint8 *)u, (int)u_pitch, (const Uint8 *)v, (int)v_pitch);
 }
 
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+bool cpymo_macos_movie_contains_point(float nx, float ny)
+{
+    if (!playing_movie) return false;
+    int w,h;
+    SDL_RenderGetLogicalSize(renderer,&w,&h);
+    if (w < 1 || h < 1) return false;
+    const float x=nx*w,y=ny*h;
+    return x>=draw_target.x && x<draw_target.x+draw_target.w &&
+           y>=draw_target.y && y<draw_target.y+draw_target.h;
+}
+#endif
+
 void cpymo_backend_movie_draw_surface()
 {
 #if SDL_VERSION_ATLEAST(2, 0, 10)

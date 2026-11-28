@@ -189,12 +189,51 @@ static bool cpymo_select_img_wait(struct cpymo_engine *e, float dt)
 	if (e->select_img.save_enabled) {
 		if (e->input.mouse_wheel_delta > 0)
 			cpymo_backlog_ui_enter(e);
-		else if (CPYMO_INPUT_JUST_RELEASED(e, cancel) || mouse_button_state == cpymo_key_hold_result_just_hold)
+		else if (CPYMO_INPUT_JUST_RELEASED(e, cancel) ||
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+            CPYMO_INPUT_JUST_RELEASED(e, game_menu) ||
+#endif
+            mouse_button_state == cpymo_key_hold_result_just_hold)
 			cpymo_rmenu_enter(e);
 	}
 
 	return e->select_img.selections == NULL;
 }
+
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+extern void cpymo_macos_text_draw_ui(cpymo_backend_text, float, float, cpymo_color, float,
+    enum cpymo_backend_image_draw_type, bool);
+static void cpymo_mac_menu_ink_center(const cpymo_select_img_selection *s, float *x, float *y)
+{
+    extern void cpymo_macos_text_center(cpymo_backend_text, float *, float *);
+    cpymo_macos_text_center(s->or_text, x, y);
+    *x += s->x;
+    *y += s->y;
+}
+#endif
+
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+void cpymo_macos_center_menu_rows(cpymo_select_img *menu, float top, float bottom)
+{
+    extern void cpymo_macos_text_ink_y(cpymo_backend_text,float *,float *);
+    bool valid = false;
+    float min_y = 0, max_y = 0;
+    for(size_t i=0;i<menu->all_selections;++i) {
+        const cpymo_select_img_selection *row = &menu->selections[i];
+        if (!row->enabled || !row->or_text) continue;
+        float ink_top, ink_bottom;
+        cpymo_macos_text_ink_y(row->or_text,&ink_top,&ink_bottom);
+        ink_top += row->y; ink_bottom += row->y;
+        if (!valid || ink_top < min_y) min_y = ink_top;
+        if (!valid || ink_bottom > max_y) max_y = ink_bottom;
+        valid = true;
+    }
+    if (!valid || max_y-min_y > bottom-top) return;
+    const float dy = ((top+bottom)-(min_y+max_y))*.5f;
+
+    for(size_t i=0;i<menu->all_selections;++i) menu->selections[i].y += dy;
+}
+#endif
 
 static bool cpymo_select_img_mouse_in_selection(cpymo_select_img *o, int sel, const cpymo_engine *e) {
 	assert(sel >= 0 && sel < (int)o->all_selections);
@@ -225,6 +264,18 @@ static bool cpymo_select_img_mouse_in_selection(cpymo_select_img *o, int sel, co
 		float right = left + w;
 		float top = s->y - (float)s->h;
 		float bottom = s->y;
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+        if (o->mac_menu_highlight) {
+            float cx, cy;
+            cpymo_mac_menu_ink_center(s, &cx, &cy);
+            left = cx - w * .5f;
+            right = cx + w * .5f;
+            /* Bound hit testing to one row even if a custom asset is tall. */
+            const float center = s->y - (float)s->h * .5f;
+            top = center - s->h * .5f;
+            bottom = center + s->h * .5f;
+        }
+#endif
 
 		return x >= left && x <= right && y >= top && y <= bottom;
 	}
@@ -438,9 +489,15 @@ void cpymo_select_img_draw(const cpymo_select_img *o, int logical_screen_w, int 
 				float y_off = 0, x_off = 0;
 
 				if (selected && o->sel_highlight) {
+                    float cx = sel->x + (float)sel->w * .5f;
+                    float cy = sel->y - (float)sel->h * .5f;
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+                    if (o->mac_menu_highlight)
+                        cpymo_mac_menu_ink_center(sel, &cx, &cy);
+#endif
 					cpymo_backend_image_draw(
-						(float)sel->w / 2.0f - (float)o->sel_highlight_w / 2.0f + sel->x,
-						(float)sel->h / 2.0f - (float)o->sel_highlight_h / 2.0f + sel->y - sel->h,
+						cx - (float)o->sel_highlight_w / 2.0f,
+						cy - (float)o->sel_highlight_h / 2.0f,
 						(float)o->sel_highlight_w,
 						(float)o->sel_highlight_h,
 						o->sel_highlight,
@@ -449,11 +506,22 @@ void cpymo_select_img_draw(const cpymo_select_img *o, int logical_screen_w, int 
 						o->draw_type);
 				}
 
-				if (selected) {
+				if (selected
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+                    && !o->mac_menu_highlight
+#endif
+                ) {
 					y_off = -0.5f * logical_screen_h / 100.0f;
 					x_off = +0.5f * logical_screen_w / 100.0f;
 				}
 
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+                if (o->mac_menu_highlight)
+                    cpymo_macos_text_draw_ui(sel->or_text, sel->x, sel->y,
+                        (selected && !o->sel_highlight) ? cpymo_color_inv(sel->text_color) : sel->text_color,
+                        gray ? .75f : 1.0f, o->draw_type, true);
+                else
+#endif
 				cpymo_backend_text_draw(
 					sel->or_text,
 					sel->x + x_off,

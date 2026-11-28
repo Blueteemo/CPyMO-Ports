@@ -76,6 +76,9 @@ void cpymo_say_free(cpymo_say *say)
 	if (say->current_text) free(say->current_text);
 }
 
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+extern void cpymo_macos_text_center(cpymo_backend_text, float *, float *);
+#endif
 void cpymo_say_draw(const struct cpymo_engine *e)
 {
 	if (e->say.active && !e->input.hide_window && !e->say.hide_window) {
@@ -163,9 +166,18 @@ void cpymo_say_draw(const struct cpymo_engine *e)
 				cpymo_backend_image_fill_rects(xywh, 1, gray, 0.5f, cpymo_backend_image_draw_type_text_say_textbox);
 			}
 
+            float name_baseline = namebox_y + fontsize * .9f;
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+            if (e->gameconfig.namealign == 0) {
+                float ink_x, ink_y;
+                cpymo_macos_text_center(e->say.name, &ink_x, &ink_y);
+                name_x = namebox_x + namebox_w * .5f - ink_x;
+                name_baseline = namebox_y + namebox_h * .5f - ink_y;
+            }
+#endif
 			cpymo_backend_text_draw(
 				e->say.name,
-				name_x, namebox_y + cpymo_gameconfig_font_size(&e->gameconfig) / 10.0f * 9.0f,
+				name_x, name_baseline,
 				e->gameconfig.textcolor,
 				e->say.current_say_is_already_read ? 
 					already_read_text_alpha : 1, 
@@ -345,7 +357,14 @@ static bool cpymo_say_wait_text_reading(cpymo_engine *e, float dt)
 
 		return false;
 	}
-	else if (
+	#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    else if (CPYMO_INPUT_JUST_RELEASED(e, game_menu)) {
+        if (e->say.auto_mode) cpymo_say_stop_auto_mode(e);
+        cpymo_rmenu_enter(e);
+        return false;
+    }
+#endif
+    else if (
 		CPYMO_INPUT_JUST_RELEASED(e, cancel) || 
 		(mouse_button_state == cpymo_key_hold_result_just_hold && 
 		!e->ignore_next_mouse_button_flag)) {

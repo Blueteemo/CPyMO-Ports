@@ -21,7 +21,7 @@ typedef struct {
 	cpymo_backend_text inc_btn, dec_btn;
 	float inc_btn_w, dec_btn_w;
 	cpymo_config_ui_item items[CONFIG_ITEMS];
-	float font_size;
+	float font_size, value_column_width;
 
 	cpymo_key_pluse left, right, ok, mouse_button;
 } cpymo_config_ui;
@@ -34,6 +34,7 @@ typedef struct {
 #define ITEM_SKIP_ALREADY_READ_ONLY 5
 
 const static float side_padding = 16;
+extern void cpymo_macos_text_center(cpymo_backend_text, float *, float *);
 
 static void *cpymo_config_ui_get_next_item(const cpymo_engine *e, const void *ui_data, const void *cur)
 {
@@ -100,15 +101,11 @@ static inline void cpymo_config_ui_calc_layout(
 	out_inc_btn_xywh[2] = inc_dec_btn_width;
 	out_inc_btn_xywh[3] = max_font_size;
 
-	float max_value_width = 0;
-		for (size_t i = 0; i < CONFIG_ITEMS; ++i) 
-			if (max_value_width < ui->items[i].show_value_width && 
-				ui->items[i].show_inc_dec_button)
-				max_value_width = ui->items[i].show_value_width;
-				
-	*out_dec_btn_x = 
-		out_inc_btn_xywh[0] 
-		- (max_value_width + 1.95f * inc_dec_btn_space + inc_dec_btn_width);
+	*out_dec_btn_x = out_inc_btn_xywh[0] - inc_dec_btn_width
+		- ui->value_column_width - 2 * inc_dec_btn_space;
+	if (item->show_inc_dec_button)
+		*out_value_display_x = (*out_dec_btn_x + inc_dec_btn_width
+			+ out_inc_btn_xywh[0] - item->show_value_width) * .5f;
 
 	*out_inc_dec_btn_symbol = y + height / 2 + max_font_size / 4;
 
@@ -144,10 +141,13 @@ static void cpymo_config_ui_draw_node(const cpymo_engine *e, const void *node_to
 	}
 
 	if (item->show_value) {
+		float ink_x, ink_y;
+		cpymo_macos_text_center(item->show_value, &ink_x, &ink_y);
+		if (item->show_inc_dec_button) value_display_x += item->show_value_width / 2 - ink_x;
 		cpymo_backend_text_draw(
 			item->show_value, 
-			value_display_x, 
-			text_y, cpymo_color_white, 1.0f, 
+			value_display_x,
+			y + e->gameconfig.imagesize_h / (2.0f * CONFIG_ITEMS) - ink_y, cpymo_color_white, 1.0f,
 			cpymo_backend_image_draw_type_ui_element);
 	}
 
@@ -247,6 +247,18 @@ static void cpymo_config_ui_refresh_items(cpymo_engine *e)
 	
 	const cpymo_gameconfig *c = &e->gameconfig;
 	ui->font_size = c->fontsize / 240.0f * c->imagesize_h * 0.8f;
+	const cpymo_localization *l = cpymo_localization_get(e);
+	ui->value_column_width = cpymo_backend_text_width(cpymo_str_pure("100%"), ui->font_size);
+	for (int i = 0; i <= 5; ++i) {
+		float w = cpymo_backend_text_width(cpymo_str_pure(l->config_sayspeeds[i]), ui->font_size);
+		if (w > ui->value_column_width) ui->value_column_width = w;
+	}
+	for (int i = 12; i <= 32; ++i) {
+		char number[8];
+		snprintf(number, sizeof number, "%d", i);
+		float w = cpymo_backend_text_width(cpymo_str_pure(number), ui->font_size);
+		if (w > ui->value_column_width) ui->value_column_width = w;
+	}
 	
 	float width;
 	cpymo_backend_text show_name;
@@ -274,7 +286,7 @@ static void cpymo_config_ui_refresh_items(cpymo_engine *e)
 			return; \
 		}
 
-	const cpymo_localization *l = cpymo_localization_get(e);
+
 
 	#ifdef LOW_FRAME_RATE
 	const static int min_say_speed = 5;

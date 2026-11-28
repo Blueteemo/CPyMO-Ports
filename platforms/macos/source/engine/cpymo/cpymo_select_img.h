@@ -40,6 +40,9 @@ struct cpymo_select_img {
 	int sel_highlight_w, sel_highlight_h;
 
 	bool show_option_background;
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    bool mac_menu_highlight;
+#endif
 	cpymo_backend_image option_background;
 	int option_background_w, option_background_h;
 
@@ -90,6 +93,9 @@ static inline void cpymo_select_img_init(cpymo_select_img *select_img)
 	select_img->sel_highlight = NULL;
 	select_img->option_background = NULL;
 	select_img->show_option_background = false;
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    select_img->mac_menu_highlight = false;
+#endif
 	select_img->draw_type = cpymo_backend_image_draw_type_sel_img;
 
 	cpymo_key_pluse_init(&select_img->key_up, false);

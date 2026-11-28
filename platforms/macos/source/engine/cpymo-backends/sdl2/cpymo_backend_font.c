@@ -9,6 +9,7 @@
 #include <CoreText/CoreText.h>
 #include <limits.h>
 #include <glob.h>
+#include <sys/stat.h>
 #endif
 
 #ifdef __ANDROID__
@@ -55,22 +56,111 @@ static error_t cpymo_backend_font_try_load_font(const char *path)
 #ifdef CPYMO_MAC_LIBRARY_PREVIEW
 /* Query Core Text rather than hard-coding a macOS font asset path. Only use the
  * exact Simplified Chinese regular face; the TTC's face order can change. */
-static int cpymo_font_name_is(stbtt_fontinfo *info, const char *name)
+static unsigned cpymo_font_be16(const unsigned char *p)
 {
-    const size_t len = strlen(name);
-    for (int encoding = 0; encoding <= 10; ++encoding) {
-        int nb = 0;
-        const char *v = stbtt_GetFontNameString(info, &nb, 3, encoding, 0x409, 6);
-        if (!v || nb != (int)(2 * len)) continue;
-        size_t i;
-        for (i = 0; i < len; ++i)
-            if (v[2*i] != 0 || v[2*i+1] != name[i]) break;
-        if (i == len) return 1;
-    }
-    return 0;
+    return ((unsigned)p[0] << 8) | p[1];
 }
 
-static error_t cpymo_mac_load_pingfang(const char *path);
+static size_t cpymo_font_be32(const unsigned char *p)
+{
+    return ((size_t)p[0] << 24) | ((size_t)p[1] << 16) |
+           ((size_t)p[2] << 8) | p[3];
+}
+
+/* Compare PostScript name ID 6 regardless of language. Some older Apple
+ * collections use only a Macintosh Roman record, not Windows UTF-16. */
+static bool cpymo_font_name_is(const unsigned char *buf, size_t size, size_t face,
+                              const char *wanted)
+{
+    if (face > size || size-face < 12) return false;
+    const size_t count = cpymo_font_be16(buf+face+4);
+    if (count > (size-face-12)/16) return false;
+    const size_t want = strlen(wanted);
+    if (!want || want > 32767) return false;
+    for (size_t i=0;i<count;++i) {
+        const unsigned char *table = buf+face+12+16*i;
+        if (memcmp(table,"name",4)) continue;
+        const size_t off=cpymo_font_be32(table+8), length=cpymo_font_be32(table+12);
+        if (off > size || length < 6 || length > size-off) return false;
+        const unsigned char *names=buf+off;
+        const size_t n=cpymo_font_be16(names+2), strings=cpymo_font_be16(names+4);
+        if (strings > length || n > (length-6)/12) return false;
+        for (size_t j=0;j<n;++j) {
+            const unsigned char *rec=names+6+j*12;
+            if (cpymo_font_be16(rec+6)!=6) continue;
+            const unsigned platform=cpymo_font_be16(rec), enc=cpymo_font_be16(rec+2);
+            const bool utf16 = platform==0 || (platform==3 && (enc==0 || enc==1 || enc==10));
+            if (!utf16 && !(platform==1 && enc==0)) continue;
+            const size_t len=cpymo_font_be16(rec+8), start=cpymo_font_be16(rec+10);
+            if (start > length-strings || len > length-strings-start) continue;
+            const unsigned char *text=names+strings+start;
+            if (!utf16) { if (len==want && !memcmp(text,wanted,want)) return true; continue; }
+            if (len!=2*want) continue;
+            size_t k=0;
+            while (k<want && !text[k*2] && text[k*2+1]==(unsigned char)wanted[k]) ++k;
+            if (k==want) return true;
+        }
+    }
+    return false;
+}
+
+static error_t cpymo_mac_load_named_font(const char *path, const char *wanted);
+static const char *mac_font_system = NULL, *mac_font_local = NULL, *mac_font_local_face = NULL;
+
+void cpymo_mac_set_font_choice(const char *option, const char *value, const char *face)
+{
+    mac_font_system = !strcmp(option, "--cpymo-system-font") ? value : NULL;
+    mac_font_local = !strcmp(option, "--cpymo-local-font") ? value : NULL;
+    mac_font_local_face = mac_font_local ? face : NULL;
+}
+
+static error_t cpymo_mac_font_choice_system(const char *requested)
+{
+    if (!requested || !*requested) return CPYMO_ERR_INVALID_ARG;
+    CFStringRef key = CFStringCreateWithCString(NULL, requested, kCFStringEncodingUTF8);
+    if (!key) return CPYMO_ERR_INVALID_ARG;
+    CTFontRef face = CTFontCreateWithName(key, 16, NULL);
+    CFStringRef name = face ? CTFontCopyPostScriptName(face) : NULL;
+    CFTypeRef url = face ? CTFontCopyAttribute(face, kCTFontURLAttribute) : NULL;
+    char path[PATH_MAX];
+    const bool exact = name && CFEqual(name,key) && url &&
+        CFGetTypeID(url)==CFURLGetTypeID() &&
+        CFURLGetFileSystemRepresentation((CFURLRef)url,true,(UInt8 *)path,sizeof(path));
+    if (url) CFRelease(url);
+    if (name) CFRelease(name);
+    if (face) CFRelease(face);
+    CFRelease(key);
+    return exact ? cpymo_mac_load_named_font(path,requested) : CPYMO_ERR_CAN_NOT_OPEN_FILE;
+}
+
+static error_t cpymo_mac_font_choice_local(const char *path, const char *requested)
+{
+    struct stat st;
+    if (!path || stat(path,&st) || !S_ISREG(st.st_mode) || st.st_size<12 || st.st_size>128*1024*1024)
+        return CPYMO_ERR_INVALID_ARG;
+    CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL,(const UInt8 *)path,strlen(path),false);
+    if (!url) return CPYMO_ERR_INVALID_ARG;
+    CFArrayRef descriptors = CTFontManagerCreateFontDescriptorsFromURL(url);
+    CFRelease(url);
+    if (!descriptors) return CPYMO_ERR_BAD_FILE_FORMAT;
+    const CFIndex n = CFArrayGetCount(descriptors);
+    bool found = requested == NULL && n == 1;
+    if (requested) {
+        CFStringRef key = CFStringCreateWithCString(NULL,requested,kCFStringEncodingUTF8);
+        if (key) {
+            for (CFIndex i=0; i<n; ++i) {
+                CFTypeRef name = CTFontDescriptorCopyAttribute(
+                    (CTFontDescriptorRef)CFArrayGetValueAtIndex(descriptors,i),kCTFontNameAttribute);
+                if (name) { found = CFEqual(name,key); CFRelease(name); }
+                if (found) break;
+            }
+            CFRelease(key);
+        }
+    }
+    CFRelease(descriptors);
+    if (!found) return CPYMO_ERR_BAD_FILE_FORMAT;
+    return requested ? cpymo_mac_load_named_font(path,requested) : cpymo_backend_font_try_load_font(path);
+}
 
 static error_t cpymo_mac_find_pingfang(void)
 {
@@ -85,7 +175,7 @@ static error_t cpymo_mac_find_pingfang(void)
     if (url) CFRelease(url);
     if (name) CFRelease(name);
     CFRelease(face);
-    if (found && cpymo_mac_load_pingfang(path) == CPYMO_ERR_SUCC) return CPYMO_ERR_SUCC;
+    if (found && cpymo_mac_load_named_font(path,"PingFangSC-Regular") == CPYMO_ERR_SUCC) return CPYMO_ERR_SUCC;
 
     /* Some newer macOS builds return the reserved UI font from Core Text.
        Select the installed retail face by name, without copying system fonts. */
@@ -97,7 +187,7 @@ static error_t cpymo_mac_find_pingfang(void)
         glob_t matches = {0};
         if (glob(locations[i], 0, NULL, &matches) == 0) {
             for (size_t j = 0; j < matches.gl_pathc; ++j) {
-                if (cpymo_mac_load_pingfang(matches.gl_pathv[j]) == CPYMO_ERR_SUCC) {
+                if (cpymo_mac_load_named_font(matches.gl_pathv[j],"PingFangSC-Regular") == CPYMO_ERR_SUCC) {
                     globfree(&matches);
                     return CPYMO_ERR_SUCC;
                 }
@@ -108,9 +198,8 @@ static error_t cpymo_mac_find_pingfang(void)
     return CPYMO_ERR_CAN_NOT_OPEN_FILE;
 }
 
-static error_t cpymo_mac_load_pingfang(const char *path)
+static error_t cpymo_mac_load_named_font(const char *path, const char *wanted)
 {
-    const char *wanted = "PingFangSC-Regular";
     size_t size = 0;
     unsigned char *buffer = NULL;
     error_t err = cpymo_utils_loadfile(path, (char **)&buffer, &size);
@@ -119,10 +208,10 @@ static error_t cpymo_mac_load_pingfang(const char *path)
     for (int i = 0; i < n; ++i) {
         int offset = stbtt_GetFontOffsetForIndex(buffer, i);
         stbtt_fontinfo test;
-        if (offset >= 0 && stbtt_InitFont(&test, buffer, offset) && cpymo_font_name_is(&test, wanted)) {
+        if (offset >= 0 && cpymo_font_name_is(buffer, size, (size_t)offset, wanted) && stbtt_InitFont(&test, buffer, offset)) {
             ttf_buffer = buffer;
             stbtt_InitFont(&font, ttf_buffer, offset);
-            printf("[Info] Font: PingFang SC Regular.\n");
+            printf("[Info] Font PostScript name: %s.\n", wanted);
             return CPYMO_ERR_SUCC;
         }
     }
@@ -143,6 +232,12 @@ error_t cpymo_backend_font_init(const char *gamedir)
 	error_t err = CPYMO_ERR_SUCC;
 
 #ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    if (mac_font_system && cpymo_mac_font_choice_system(mac_font_system) == CPYMO_ERR_SUCC)
+        return CPYMO_ERR_SUCC;
+    if (mac_font_local && cpymo_mac_font_choice_local(mac_font_local, mac_font_local_face) == CPYMO_ERR_SUCC)
+        return CPYMO_ERR_SUCC;
+    if (mac_font_system || mac_font_local)
+        puts("[Warning] Selected font unavailable; using the default font.");
 	if (cpymo_mac_find_pingfang() == CPYMO_ERR_SUCC) return CPYMO_ERR_SUCC;
 #endif
 	if (gamedir) {

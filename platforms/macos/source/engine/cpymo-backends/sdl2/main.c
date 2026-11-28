@@ -375,6 +375,14 @@ extern void cpymo_mac_apply_game_icon(void);
 int main(int argc, char **argv)
 {
 #ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    if (argc == 2 && !strcmp(argv[1], "--verify-engine-language")) {
+        const cpymo_localization *l = cpymo_localization_get(NULL);
+        printf("%s | %s | %s\n", l->rmenu_config, l->msgbox_cancel, l->exit_confirm);
+        return 0;
+    }
+#endif
+
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
     if (!getenv("SDL_VIDEODRIVER") || strcmp(getenv("SDL_VIDEODRIVER"), "dummy"))
         cpymo_mac_prepare_menus();
 #endif
@@ -425,6 +433,14 @@ START:
 	if (argc == 2) {
 		gamedir = argv[1];
 	}
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    if ((argc == 4 && !strcmp(argv[2], "--cpymo-system-font")) ||
+        ((argc == 4 || argc == 5) && !strcmp(argv[2], "--cpymo-local-font"))) {
+        extern void cpymo_mac_set_font_choice(const char *, const char *, const char *);
+        gamedir = argv[1];
+        cpymo_mac_set_font_choice(argv[2], argv[3], argc == 5 ? argv[4] : NULL);
+    }
+#endif
 #else
 	gamedir = EMSCRIPTEN_GAMEDIR;
 #endif
@@ -600,6 +616,7 @@ START:
     }
 #endif
 
+
 	Uint32 prev_ticks = SDL_GetTicks();
 	SDL_Event event;
 
@@ -658,8 +675,10 @@ START:
 				#else
 					mouse_wheel = (float)event.wheel.y;
 				#endif
+#ifndef CPYMO_MAC_LIBRARY_PREVIEW
 				if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED)
 					mouse_wheel *= -1;
+#endif
 			}
 			else if (event.type == SDL_AUDIODEVICEADDED || event.type == SDL_AUDIODEVICEREMOVED) {
 				extern void cpymo_backend_audio_reset();

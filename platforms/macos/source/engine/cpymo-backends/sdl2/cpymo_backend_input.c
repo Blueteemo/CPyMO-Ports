@@ -18,8 +18,11 @@ cpymo_input cpymo_input_snapshot()
 
 	const Uint8 *keyboard = SDL_GetKeyboardState(NULL);
 #ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    out.game_menu = keyboard[SDL_SCANCODE_M] &&
+        !(SDL_GetModState() & (KMOD_GUI | KMOD_CTRL | KMOD_ALT | KMOD_SHIFT));
     out.movie_skip = !(keyboard[SDL_SCANCODE_LALT] || keyboard[SDL_SCANCODE_RALT]) &&
-        (keyboard[SDL_SCANCODE_RETURN] || keyboard[SDL_SCANCODE_KP_ENTER] || keyboard[SDL_SCANCODE_ESCAPE]);
+        (keyboard[SDL_SCANCODE_RETURN] || keyboard[SDL_SCANCODE_ESCAPE] ||
+         keyboard[SDL_SCANCODE_LCTRL] || keyboard[SDL_SCANCODE_RCTRL]);
 #endif
 
 	if (keyboard[SDL_SCANCODE_LALT] == 0 &&

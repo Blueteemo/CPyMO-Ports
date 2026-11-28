@@ -6,6 +6,8 @@
 #include <string.h>
 #include <stddef.h>
 #include <assert.h>
+#include <math.h>
+#include "cpymo_mac_ui_text.h"
 
 #ifndef CPYMO_BACKLOG_MAX_RECORDS
 #define CPYMO_BACKLOG_MAX_RECORDS 64
@@ -13,7 +15,8 @@
 
 typedef struct cpymo_backlog_record {
 	bool owning_name;
-	cpymo_backend_text name, text_render;
+	cpymo_backend_text name, text_render[3];
+	bool preview_ready;
 	char vo_filename[32];
 	char *text;
 	float font_size;
@@ -41,7 +44,8 @@ error_t cpymo_backlog_init(cpymo_backlog *b)
 		b->records[i].owning_name = false;
 		b->records[i].name = NULL;
 		b->records[i].text = NULL;
-		b->records[i].text_render = NULL;
+		memset(b->records[i].text_render, 0, sizeof b->records[i].text_render);
+		b->records[i].preview_ready = false;
 
 #ifdef ENABLE_TEXT_EXTRACT
 		b->records[i].name_str = NULL;
@@ -61,8 +65,11 @@ static void cpymo_backlog_record_clean(cpymo_backlog_record *rec)
 #endif
 	}
 
-	if (rec->text_render) cpymo_backend_text_free(rec->text_render);
-	rec->text_render = NULL;
+	for (int i = 0; i < 3; ++i) {
+		if (rec->text_render[i]) cpymo_backend_text_free(rec->text_render[i]);
+		rec->text_render[i] = NULL;
+	}
+	rec->preview_ready = false;
 
 	if (rec->text) free(rec->text);
 	rec->text = NULL;
@@ -150,35 +157,26 @@ static void cpymo_backlog_ui_draw_node(const cpymo_engine *e, const void *node_t
 	const cpymo_backlog_record *rec = &e->backlog.records[
 		cpymo_list_ui_encode_uint_node_dec(node_to_draw)];
 
-	const float font_size = rec->font_size;
-	y += font_size;
-	if (rec->name) {
-		cpymo_backend_text_draw(
-			rec->name, 0, y, cpymo_color_white,
-			1.0, cpymo_backend_image_draw_type_ui_element);
-
-		y += font_size;
+	const float row = e->gameconfig.imagesize_h / 3.0f;
+	const float inset = fminf(16.0f, e->gameconfig.imagesize_w * .045f);
+	const float size = fminf(rec->font_size, row * .20f);
+	const float width = e->gameconfig.imagesize_w - 2 * inset - 4;
+	const int lines = rec->name ? 2 : 3;
+	if (!rec->text) return;
+	if (rec->name)
+		cpymo_backend_text_draw(rec->name, inset, y + row * .27f, cpymo_color_white, 1, cpymo_backend_image_draw_type_ui_element);
+	if (!rec->preview_ready) {
+		cpymo_backlog_record *dst = (cpymo_backlog_record *)rec;
+		cpymo_str rest = cpymo_str_pure(rec->text);
+		for (int i = 0; i < lines && rest.len; ++i)
+			if (mac_ui_make_line(&dst->text_render[i], &rest, size, width, i == lines - 1) != CPYMO_ERR_SUCC) break;
+		dst->preview_ready = true;
 	}
+	for (int i = 0; i < lines; ++i) if (rec->text_render[i])
+		cpymo_backend_text_draw(rec->text_render[i], inset,
+			y + row * (.30f + .27f * (i + (rec->name != NULL))),
+			cpymo_color_white, 1, cpymo_backend_image_draw_type_ui_element);
 
-	if (rec->text_render == NULL) {
-		float w;
-		cpymo_backlog_record *rec_mut = (cpymo_backlog_record *)rec;
-		error_t err = cpymo_backend_text_create(
-			&rec_mut->text_render, 
-			&w, 
-			cpymo_str_pure(rec->text), 
-			rec->font_size);
-		if (err != CPYMO_ERR_SUCC) 
-			rec_mut->text_render = NULL;
-	}
-
-	if (rec->text_render) 
-		cpymo_backend_text_draw(
-			rec->text_render, 
-			0, y, 
-			cpymo_color_white, 
-			1, 
-			cpymo_backend_image_draw_type_ui_element);
 }
 
 static error_t cpymo_backlog_ui_ok(struct cpymo_engine *e, void *selected)
@@ -294,4 +292,3 @@ error_t cpymo_backlog_ui_enter(cpymo_engine *e)
 
 	return CPYMO_ERR_SUCC;
 }
-

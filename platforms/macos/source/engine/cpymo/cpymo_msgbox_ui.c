@@ -5,6 +5,11 @@
 #include "cpymo_key_hold.h"
 #include <stdlib.h>
 #include <string.h>
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+extern void cpymo_macos_text_draw_ui(cpymo_backend_text, float, float, cpymo_color, float,
+    enum cpymo_backend_image_draw_type, bool);
+extern void cpymo_macos_text_center(cpymo_backend_text, float *, float *);
+#endif
 
 #ifdef __3DS__
 extern bool fill_screen_enabled;
@@ -191,6 +196,13 @@ static void cpymo_msgbox_ui_draw_btn(
 		sel ? 1.0f : 0.5f,
 		cpymo_backend_image_draw_type_ui_element);
 
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    float ink_x, ink_y;
+    cpymo_macos_text_center(btn_txt, &ink_x, &ink_y);
+    cpymo_macos_text_draw_ui(btn_txt, xywh[0]+xywh[2]*.5f-ink_x,
+        xywh[1]+xywh[3]*.5f-ink_y, sel ? cpymo_color_black : cpymo_color_white,
+        1.0f, cpymo_backend_image_draw_type_ui_element, false);
+#else
 	cpymo_backend_text_draw(
 		btn_txt,
 		screen_w / 2 - txt_width / 2,
@@ -198,6 +210,7 @@ static void cpymo_msgbox_ui_draw_btn(
 		sel ? cpymo_color_black : cpymo_color_white,
 		1.0f,
 		cpymo_backend_image_draw_type_ui_element);
+#endif
 }
 
 static void cpymo_msgbox_ui_draw(const cpymo_engine *e, const void *ui_data)
@@ -219,7 +232,15 @@ static void cpymo_msgbox_ui_draw(const cpymo_engine *e, const void *ui_data)
 
 	float x = (screen_w - ui->message_width) / 2;
 	float y = screen_h * 0.3f + fontsize / 2;
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    float ink_x, ink_y;
+    cpymo_macos_text_center(ui->message, &ink_x, &ink_y);
+    x = screen_w * .5f - ink_x;
+    cpymo_macos_text_draw_ui(ui->message, x, y, cpymo_color_white, 1,
+        cpymo_backend_image_draw_type_ui_element, true);
+#else
 	cpymo_backend_text_draw(ui->message, x, y, cpymo_color_white, 1.0f, cpymo_backend_image_draw_type_ui_element);
+#endif
 
 	bool key_down = e->input.mouse_button || e->input.ok;
 

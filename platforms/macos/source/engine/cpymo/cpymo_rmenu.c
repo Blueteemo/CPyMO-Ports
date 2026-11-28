@@ -9,6 +9,11 @@
 #include <assert.h>
 #include <string.h>
 #include <stdlib.h>
+#include <math.h>
+#include <time.h>
+
+extern void cpymo_macos_text_draw_plain_at_ink_origin(cpymo_backend_text,float,float);
+extern bool cpymo_macos_menu_skin_band(const cpymo_assetloader *,int *,int *,int *,int *);
 
 #ifdef __3DS__
 extern bool fill_screen_enabled;
@@ -31,12 +36,42 @@ typedef struct {
 	float bg_zoom_out;
 
 	bool alive;
+    float panel[4], clock_elapsed;
+    cpymo_backend_text clock;
+    char clock_label[6];
+    int skin_top, skin_bottom, skin_sample, skin_body_end;
 } cpymo_rmenu;
+
+static void cpymo_rmenu_refresh_clock(cpymo_engine *e, cpymo_rmenu *r)
+{
+    const time_t now = time(NULL);
+    struct tm local;
+    char label[6] = "--:--";
+    if (localtime_r(&now, &local)) strftime(label, sizeof(label), "%H:%M", &local);
+    if (!strcmp(r->clock_label, label)) return;
+    cpymo_backend_text next = NULL;
+    float width;
+    const float size = roundf(e->gameconfig.imagesize_h / 24.0f);
+    if (cpymo_backend_text_create(&next, &width, cpymo_str_pure(label), size)) return;
+    if (r->clock) cpymo_backend_text_free(r->clock);
+    r->clock = next;
+    memcpy(r->clock_label, label, sizeof(label));
+    cpymo_engine_request_redraw(e);
+}
 
 static error_t cpymo_rmenu_update(cpymo_engine *e, void *ui_data, float dt)
 {
 	cpymo_rmenu *r = (cpymo_rmenu *)ui_data;
 
+	if (CPYMO_INPUT_JUST_RELEASED(e, cancel) || CPYMO_INPUT_JUST_RELEASED(e, game_menu)) {
+		cpymo_ui_exit(e);
+		return CPYMO_ERR_SUCC;
+	}
+    r->clock_elapsed += dt;
+    if (r->clock_elapsed >= 1.0f) {
+        r->clock_elapsed = 0;
+        cpymo_rmenu_refresh_clock(e, r);
+    }
 	enum cpymo_key_hold_result result = cpymo_key_hold_update(
 		e, &r->touch, dt, e->input.mouse_button);
 	if (result == cpymo_key_hold_result_just_hold) {
@@ -69,50 +104,33 @@ static void cpymo_rmenu_draw(const cpymo_engine *e, const void *ui_data)
 		fill_screen_enabled = false;
 	#endif
 
-	float w = (float)r->bg_w * r->bg_zoom_out;
-	float h = (float)r->bg_h * r->bg_zoom_out;
-
-	float bg_xywh[4] = {
-		((float)e->gameconfig.imagesize_w - (float)w) / 2,
-		((float)e->gameconfig.imagesize_h - (float)h) / 2 - 0.018f * (float)e->gameconfig.imagesize_h,
-		(float)w,
-		(float)h,
-	};
-
-	if (r->bg) {
-#ifdef DISABLE_IMAGE_SCALING
-		cpymo_backend_image_draw(
-			bg_xywh[0] + (bg_xywh[2] - r->bg_w) / 2,
-			bg_xywh[1] + (bg_xywh[3] - r->bg_h) / 2, 
-			r->bg_w,
-			r->bg_h,
-			r->bg,
-			0,
-			0,
-			r->bg_w,
-			r->bg_h,
-			1.0f,
-			cpymo_backend_image_draw_type_ui_element_bg);
-#else
-		cpymo_backend_image_draw(
-			bg_xywh[0],
-			bg_xywh[1],
-			bg_xywh[2],
-			bg_xywh[3],
-			r->bg,
-			0,
-			0,
-			r->bg_w,
-			r->bg_h,
-			1.0f,
-			cpymo_backend_image_draw_type_ui_element_bg);
-#endif
-	}
-	else {
-		cpymo_backend_image_fill_rects(
-			bg_xywh, 1, cpymo_color_black, 0.75f, 
-			cpymo_backend_image_draw_type_ui_element_bg);
-	}
+    const float *p = r->panel;
+    const float scale = p[2] / r->bg_w;
+    const float top = roundf(r->skin_top * scale);
+    const float bottom = roundf((r->bg_h - r->skin_bottom) * scale);
+    const float mid = p[3] - top - bottom;
+    const enum cpymo_backend_image_draw_type type = cpymo_backend_image_draw_type_ui_element_bg;
+    if (r->bg && r->skin_top && mid > 0 && top > 0 && bottom > 0) {
+        cpymo_backend_image_draw(p[0], p[1], p[2], top, r->bg,
+            0, 0, r->bg_w, r->skin_top, 1, type);
+        cpymo_backend_image_draw(p[0], p[1]+top, p[2], mid, r->bg,
+            0, r->skin_sample, r->bg_w, 1, 1, type);
+        cpymo_backend_image_draw(p[0], p[1]+top+mid, p[2], bottom, r->bg,
+            0, r->skin_bottom, r->bg_w, r->bg_h-r->skin_bottom, 1, type);
+    } else if (r->bg) {
+        /* Keep all artwork visible, without distortion, inside the menu. */
+        const float fit = fminf(scale, p[3] / r->bg_h);
+        const float w = roundf(r->bg_w*fit), h = roundf(r->bg_h*fit);
+        if (w < p[2] || h < p[3])
+            cpymo_backend_image_fill_rects(p,1,cpymo_color_black,.78f,type);
+        cpymo_backend_image_draw(p[0]+roundf((p[2]-w)*.5f),
+            p[1]+roundf((p[3]-h)*.5f),w,h,r->bg,0,0,r->bg_w,r->bg_h,1,type);
+        cpymo_backend_image_fill_rects(p,1,cpymo_color_black,.26f,type);
+    } else cpymo_backend_image_fill_rects(p,1,cpymo_color_black,.75f,type);
+    if (r->clock) {
+        const float inset = fmaxf(3, roundf(e->gameconfig.imagesize_h * (16.0f/600.0f)));
+        cpymo_macos_text_draw_plain_at_ink_origin(r->clock,p[0]+inset,p[1]+inset);
+    }
 
 	cpymo_select_img_draw(&r->menu, e->gameconfig.imagesize_w, e->gameconfig.imagesize_h, false);
 
@@ -127,6 +145,7 @@ static void cpymo_rmenu_delete(cpymo_engine *e, void *ui_data)
 	r->alive = false;
 
 	if (r->bg) cpymo_backend_image_free(r->bg);
+    if (r->clock) cpymo_backend_text_free(r->clock);
 
 	cpymo_select_img_free(&r->menu);
 }
@@ -209,6 +228,11 @@ error_t cpymo_rmenu_enter(cpymo_engine *e)
 #endif
 
 	rmenu->alive = true;
+    rmenu->clock = NULL;
+    rmenu->clock_label[0] = '\0';
+    rmenu->clock_elapsed = 0;
+    rmenu->skin_top = rmenu->skin_bottom = rmenu->skin_sample = rmenu->skin_body_end = 0;
+    cpymo_rmenu_refresh_clock(e, rmenu);
 
 	cpymo_key_hold_init(&rmenu->touch, e->input.mouse_button);
 
@@ -252,8 +276,31 @@ error_t cpymo_rmenu_enter(cpymo_engine *e)
 		return err;
 	}
 
-	const float font_size = cpymo_gameconfig_font_size(&e->gameconfig);
-	rmenu->bg_zoom_out = cpymo_rmenu_bg_zoom(rmenu, font_size);
+    const float sw = e->gameconfig.imagesize_w, sh = e->gameconfig.imagesize_h;
+    const int count = e->select_img.selections ? 6 : 9;
+    const float width_limit = sw * .94f, height_limit = floorf(sh * .94f);
+    const float requested = cpymo_gameconfig_font_size(&e->gameconfig);
+    rmenu->bg_w = rmenu->bg_w > 0 ? rmenu->bg_w : 1;
+    rmenu->bg_h = rmenu->bg_h > 0 ? rmenu->bg_h : 1;
+    if (rmenu->bg && !cpymo_macos_menu_skin_band(&e->assetloader,
+            &rmenu->skin_top, &rmenu->skin_bottom, &rmenu->skin_sample, &rmenu->skin_body_end))
+        rmenu->skin_top = rmenu->skin_bottom = rmenu->skin_sample = rmenu->skin_body_end = 0;
+    const float zoom = fminf(cpymo_rmenu_bg_zoom(rmenu, requested),
+        fminf(width_limit/rmenu->bg_w, height_limit/rmenu->bg_h));
+    const float width = fmaxf(1, roundf(rmenu->bg_w * zoom));
+    const float header = fmaxf(roundf(sh * .075f),
+        rmenu->skin_top ? roundf(rmenu->skin_top * width/rmenu->bg_w) : 0);
+    const float top_gap = roundf(sh * (5.0f/600.0f));
+    const float bottom_gap = roundf(sh * (16.0f/600.0f));
+    const float content_budget = height_limit - header - top_gap - bottom_gap;
+    const float font_size = fminf(requested,fmaxf(1,floorf(content_budget/count) - 1.0f));
+    const float rows = count * ((int)font_size + 1);
+    const float height = fminf(height_limit, fmaxf(roundf(rmenu->bg_h * zoom),
+        rows + header + top_gap + bottom_gap + roundf(sh/30.0f)));
+    const float left = roundf((sw-width)*.5f), top = roundf((sh-height)*.5f);
+    rmenu->panel[0]=left; rmenu->panel[1]=top;
+    rmenu->panel[2]=width; rmenu->panel[3]=height;
+    rmenu->menu.mac_menu_highlight = true;
 
 	#define RMENU_ITEM(_, TEXT, ENABLED) \
 		err = cpymo_select_img_configuare_select_text( \
@@ -285,12 +332,8 @@ error_t cpymo_rmenu_enter(cpymo_engine *e)
 	RMENU_ITEM(7, l->rmenu_restart, true);
 	RMENU_ITEM(8, l->rmenu_back_to_game, true);
 
-	float xywh[4] = {
-		((float)e->gameconfig.imagesize_w - (float)rmenu->bg_w) / 2,
-		((float)e->gameconfig.imagesize_h - (float)rmenu->bg_h) / 2,
-		(float)rmenu->bg_w,
-		(float)rmenu->bg_h,
-	};
+    const float xywh[4] = {left, top + header + top_gap,
+        width, height - header - top_gap - bottom_gap};
 
 	cpymo_select_img_configuare_end_select_text(
 		&rmenu->menu,
@@ -304,8 +347,18 @@ error_t cpymo_rmenu_enter(cpymo_engine *e)
 		0,
 		false);
 
+    extern void cpymo_macos_center_menu_rows(cpymo_select_img *,float,float);
+    float visible_top = top + header, visible_bottom = top + height;
+    if (rmenu->skin_top > 1 && rmenu->skin_bottom < rmenu->bg_h) {
+        const float scale = width / rmenu->bg_w;
+        const float cap_top = roundf(rmenu->skin_top * scale);
+        const float cap_bottom = roundf((rmenu->bg_h-rmenu->skin_bottom) * scale);
+        visible_top -= cap_top / rmenu->skin_top;
+        visible_bottom -= (rmenu->bg_h-rmenu->skin_body_end) * cap_bottom /
+            (rmenu->bg_h-rmenu->skin_bottom);
+    }
+    cpymo_macos_center_menu_rows(&rmenu->menu, visible_top, visible_bottom);
 	rmenu->menu.draw_type = cpymo_backend_image_draw_type_ui_element;
 
 	return CPYMO_ERR_SUCC;
 }
-

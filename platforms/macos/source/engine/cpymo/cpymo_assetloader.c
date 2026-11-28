@@ -362,6 +362,53 @@ error_t cpymo_assetloader_load_system_image(
 }
 #endif
 
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+/* Extend only a genuinely flat strip; never treat an illustrated skin as a frame. */
+bool cpymo_macos_menu_skin_band(const cpymo_assetloader *loader, int *header, int *footer, int *sample, int *body_end)
+{
+    void *pixels = NULL;
+    int w, h;
+    if (cpymo_assetloader_load_image_pixels(&pixels, &w, &h, 4, "system",
+            cpymo_str_pure("menu"), "png", false, NULL, loader) != CPYMO_ERR_SUCC)
+        return false;
+    const unsigned char *rgba = pixels;
+    int best_first = 0, best_len = 0;
+    if (w >= 16 && h >= 24) {
+        const size_t stride = (size_t)w * 4;
+        int first = h / 10;
+        for (int y = first + 1; y <= h * 19 / 20; ++y) {
+            if (y < h * 19 / 20 &&
+                !memcmp(rgba + (size_t)y * stride, rgba + (size_t)(y-1) * stride, stride))
+                continue;
+            if (first >= h / 10 && first <= h / 3 && y - first > best_len &&
+                rgba[(size_t)first * stride + stride / 2 + 3] >= 64) {
+                best_first = first;
+                best_len = y - first;
+            }
+            first = y;
+        }
+    }
+    if (best_len < h / 7 || best_len == 0) { free(pixels); return false; }
+    *header = best_first + 1;
+    const int end = best_first + best_len;
+    *footer = h - end > h / 13 ? end : h - h / 13;
+    *sample = best_first + best_len / 2;
+    *body_end = h;
+    const size_t stride = (size_t)w * 4u;
+    const size_t xoff = ((size_t)w / 4u) * 4u;
+    const unsigned char *fill = rgba + (size_t)*sample * stride + xoff;
+    /* Exclude a framed skin's transparent gutter and painted bottom border. */
+    for (int y = h - 1; y >= *footer; --y) {
+        if (!memcmp(fill,rgba + (size_t)y * stride + xoff,4)) {
+            *body_end = y;
+            break;
+        }
+    }
+    free(pixels);
+    return *header < *footer;
+}
+#endif
+
 #ifndef DISABLE_STB_IMAGE
 error_t cpymo_assetloader_load_icon_pixels(
 	void **px, int *w, int *h, const char *gamedir)
