@@ -2217,7 +2217,7 @@ private struct GameFontSettingsView: View {
             "CFBundleDevelopmentRegion": "zh_CN", "CFBundleLocalizations": ["zh-Hans", "zh-Hant", "en", "ja"],
             "CFBundleExecutable": "CPyMO", "CFBundlePackageType": "APPL",
             "CFBundleIconFile": gameIcon == nil ? "CPyMO.icns" : "GameIcon.icns",
-            "LSMinimumSystemVersion": "27.2", "NSHighResolutionCapable": true,
+            "LSMinimumSystemVersion": "27.0", "NSHighResolutionCapable": true,
             "CFBundleShortVersionString": "0.4.19", "CFBundleVersion": "33"
         ]
         let plist = try PropertyListSerialization.data(fromPropertyList: props, format: .xml, options: 0)

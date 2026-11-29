@@ -1,6 +1,6 @@
 CPyMO for macOS 0.4.24
 
-适用：Apple Silicon，macOS 27.2 或更新。
+适用：Apple Silicon，macOS 27.0 或更新。
 解压打开 CPyMO.app。此包未提交公证。若要升级，可退出旧版后替换应用，原有游戏库偏好和存档无需迁移。
 
 • 右上「＋」添加一个含 gameconfig.txt 的游戏文件夹；左侧「位置」的「＋」添加游戏总目录。

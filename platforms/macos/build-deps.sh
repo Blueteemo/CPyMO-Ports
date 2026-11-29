@@ -1,6 +1,8 @@
 #!/bin/zsh
 set -eu
 setopt pipefail
+# Static dependencies must not require a newer OS than the packaged app.
+export MACOSX_DEPLOYMENT_TARGET=27.0
 base="$(cd "$(dirname "$0")" && pwd)"
 work="${1:-$base/build/dependencies}"
 mkdir -p "$work"; work="$(cd "$work" && pwd)"
