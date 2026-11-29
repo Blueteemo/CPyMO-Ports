@@ -1,10 +1,14 @@
-﻿#include "../../cpymo/cpymo_prelude.h"
+#include "../../cpymo/cpymo_prelude.h"
 #include "../../cpymo/cpymo_utils.h"
 #include "../include/cpymo_backend_image.h"
 #include "cpymo_import_sdl2.h"
 #include <assert.h>
 
 extern SDL_Renderer * renderer;
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+extern void cpymo_mac_sr_release(SDL_Texture *texture);
+extern void cpymo_mac_sr_map(SDL_Texture *texture, SDL_Rect *r);
+#endif
 
 #ifdef ENABLE_SCREEN_FORCE_CENTERED
 #include "../../cpymo/cpymo_engine.h"
@@ -100,6 +104,9 @@ error_t cpymo_backend_image_load_with_mask(
 
 void cpymo_backend_image_free(cpymo_backend_image image)
 {
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    cpymo_mac_sr_release((SDL_Texture *)image);
+#endif
 	SDL_DestroyTexture((SDL_Texture *)image);
 	#ifdef LEAKCHECK
 	leakcheck_images--;
@@ -159,6 +166,9 @@ void cpymo_backend_image_draw(
 	src_rect.y = srcy;
 	src_rect.w = srcw;
 	src_rect.h = srch;
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    cpymo_mac_sr_map((SDL_Texture *)src,&src_rect);
+#endif
 
 #if SDL_VERSION_ATLEAST(2, 0, 10)
 	SDL_FRect dst_rect;

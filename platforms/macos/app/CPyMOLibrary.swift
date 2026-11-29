@@ -408,14 +408,8 @@ private struct OriginalPreview: View {
     private func reconcile() { if game == nil { state.selected = items.first?.id ?? 0 } }
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 9) {
-                Image(nsImage: NSApp.applicationIconImage).resizable().scaledToFit().frame(width: 44, height: 44)
-                if let mark = LibraryImages.wordmark {
-                    Image(nsImage: mark).renderingMode(.template).resizable().interpolation(.high).scaledToFit()
-                        .frame(width: 64, height: 22).foregroundStyle(ink)
-                        .offset(y: 1).accessibilityLabel("CPyMO")
-                } else { Text("CPyMO").font(.system(size: 19, weight: .bold)) }
-            }.padding(.top, 15).padding(.bottom, 25)
+            WordmarkBrandRow(ink: ink)
+                .padding(.top, 15).padding(.bottom, 25)
             sidebarHeading(ui("浏览"))
             tab(ui("全部游戏"), "gamecontroller", 0, count: state.games.count)
             tab(ui("最近游玩"), "clock", 1)
@@ -760,9 +754,80 @@ private func adjacentID(_ ids: [Int], selected: Int, down: Bool) -> Int? {
     return ids[min(ids.count - 1, max(0, i + (down ? 1 : -1)))]
 }
 
+// Vector paths generated from the the bundled vector master.
+private struct VectorWordmark: View {
+    let ink: Color
+    private static let strokes: [(Path, CGFloat)] = [
+        (Path { path in
+            path.move(to: CGPoint(x: 18.14, y: 2.07))
+            path.addCurve(to: CGPoint(x: 10.51, y: 1.35), control1: CGPoint(x: 15.96, y: 1.5), control2: CGPoint(x: 13.28, y: 1.12))
+            path.addCurve(to: CGPoint(x: 1.19, y: 10.22), control1: CGPoint(x: 5.03, y: 1.25), control2: CGPoint(x: 1.29, y: 5.18))
+            path.addCurve(to: CGPoint(x: 10.33, y: 19.33), control1: CGPoint(x: 1.12, y: 16.31), control2: CGPoint(x: 5.9, y: 19.59))
+            path.addCurve(to: CGPoint(x: 18.08, y: 18.49), control1: CGPoint(x: 13.47, y: 19.5), control2: CGPoint(x: 16.32, y: 19.26))
+        }, 2.320),
+        (Path { path in
+            path.move(to: CGPoint(x: 24.04, y: 19.6))
+            path.addLine(to: CGPoint(x: 24.04, y: 3.23))
+            path.addQuadCurve(to: CGPoint(x: 26.33, y: 1.37), control: CGPoint(x: 24.44, y: 1.51))
+            path.addLine(to: CGPoint(x: 32.39, y: 1.37))
+            path.addCurve(to: CGPoint(x: 38.64, y: 6.84), control1: CGPoint(x: 36.18, y: 1.2), control2: CGPoint(x: 38.26, y: 3.12))
+            path.addCurve(to: CGPoint(x: 33.03, y: 12.33), control1: CGPoint(x: 38.45, y: 10.69), control2: CGPoint(x: 35.99, y: 12.28))
+            path.addLine(to: CGPoint(x: 24.04, y: 12.33))
+        }, 2.240),
+        (Path { path in
+            path.move(to: CGPoint(x: 43.5, y: 8.39))
+            path.addLine(to: CGPoint(x: 43.5, y: 12.15))
+            path.addCurve(to: CGPoint(x: 49.58, y: 17.8), control1: CGPoint(x: 43.8, y: 15.65), control2: CGPoint(x: 45.8, y: 17.68))
+            path.addCurve(to: CGPoint(x: 55.32, y: 12.73), control1: CGPoint(x: 52.93, y: 17.35), control2: CGPoint(x: 55.58, y: 15.59))
+            path.move(to: CGPoint(x: 55.3, y: 8.18))
+            path.addLine(to: CGPoint(x: 55.3, y: 20.06))
+            path.addCurve(to: CGPoint(x: 49.26, y: 25.74), control1: CGPoint(x: 54.81, y: 23.68), control2: CGPoint(x: 52.78, y: 25.54))
+            path.addCurve(to: CGPoint(x: 44.96, y: 23.39), control1: CGPoint(x: 46.74, y: 25.45), control2: CGPoint(x: 45.59, y: 24.42))
+        }, 2.460),
+        (Path { path in
+            path.move(to: CGPoint(x: 59.97, y: 19.26))
+            path.addLine(to: CGPoint(x: 63.86, y: 2.58))
+            path.addQuadCurve(to: CGPoint(x: 65.39, y: 1.95), control: CGPoint(x: 64.45, y: 1.11))
+            path.addLine(to: CGPoint(x: 72.18, y: 18.65))
+            path.addLine(to: CGPoint(x: 80.49, y: 2.24))
+            path.addQuadCurve(to: CGPoint(x: 82.32, y: 2.77), control: CGPoint(x: 81.47, y: 0.91))
+            path.addLine(to: CGPoint(x: 84.23, y: 19.31))
+        }, 2.330),
+        (Path { path in
+            path.move(to: CGPoint(x: 106.72, y: 10.45))
+            path.addCurve(to: CGPoint(x: 97.49, y: 19.43), control1: CGPoint(x: 106.72, y: 15.21), control2: CGPoint(x: 102.75, y: 19.43))
+            path.addCurve(to: CGPoint(x: 88.43, y: 10.2), control1: CGPoint(x: 92.46, y: 19.31), control2: CGPoint(x: 88.43, y: 15.56))
+            path.addCurve(to: CGPoint(x: 97.57, y: 1.26), control1: CGPoint(x: 88.43, y: 5.34), control2: CGPoint(x: 92.49, y: 1.39))
+            path.addCurve(to: CGPoint(x: 106.72, y: 10.45), control1: CGPoint(x: 103.1, y: 1.27), control2: CGPoint(x: 106.72, y: 5.4))
+            path.closeSubpath()
+        }, 2.290)
+    ]
+
+    var body: some View {
+        Canvas { context, size in
+            let scale = min(size.width / 108, size.height / 27)
+            context.translateBy(x: (size.width - 108 * scale) / 2, y: (size.height - 27 * scale) / 2)
+            context.scaleBy(x: scale, y: scale)
+            context.clip(to: Path(CGRect(x: 0, y: 0, width: 108, height: 27)))
+            for (path, weight) in Self.strokes {
+                context.stroke(path, with: .color(ink), style: StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round))
+            }
+        }
+        .accessibilityLabel("CPyMO")
+    }
+}
+
+private struct WordmarkBrandRow: View {
+    let ink: Color
+    var body: some View {
+        HStack(spacing: 9) {
+            Image(nsImage: NSApp.applicationIconImage).resizable().scaledToFit().frame(width: 44, height: 44)
+            VectorWordmark(ink: ink).frame(width: 64, height: 22).offset(y: 1)
+        }
+    }
+}
+
 @MainActor private enum LibraryImages {
-    static let wordmark = Bundle.main.url(forResource: "CPyMOWordmark", withExtension: "png")
-        .flatMap(NSImage.init(contentsOf:))
     private static let icons: NSCache<NSString, NSImage> = {
         let cache = NSCache<NSString, NSImage>()
         cache.countLimit = 256
@@ -1127,6 +1192,9 @@ private struct PreviewLocation: Identifiable {
             let session = try GameSession.prepare(game)
             let settings = NSWorkspace.OpenConfiguration()
             settings.environment = ["CPYMO_UI_LANGUAGE": ClientLanguage.code]
+            if defaults?.bool(forKey: "gameSuperResolution2x") == true {
+                settings.environment["CPYMO_SUPER_RESOLUTION"] = "auto"
+            }
             settings.arguments = [game.url.path] + GameFonts.launchArguments(for: defaults?.string(forKey: GameFonts.preferenceKey))
             settings.activates = true; settings.createsNewApplicationInstance = true
             isPlaying = true
@@ -1742,6 +1810,8 @@ private struct ClientSettingsView: View {
         .frame(width: 486)
     }
 
+    @AppStorage("gameSuperResolution2x") private var superResolution = false
+
     private var general: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(ui("通用")).font(.title2.weight(.semibold))
@@ -1763,6 +1833,13 @@ private struct ClientSettingsView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 Text(ui("已打开的游戏需重新启动，游戏对白和字体不变"))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Divider()
+            VStack(alignment: .leading, spacing: 8) {
+                Toggle(ui("自动超分辨率"), isOn: $superResolution)
+                    .toggleStyle(.switch)
+                Text(ui("随窗口大小增强画面，下次启动游戏时生效"))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

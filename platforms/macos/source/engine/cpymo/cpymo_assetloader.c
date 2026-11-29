@@ -1,4 +1,4 @@
-﻿#include "cpymo_prelude.h"
+#include "cpymo_prelude.h"
 #include "cpymo_assetloader.h"
 #include "cpymo_utils.h"
 #include <stdlib.h>
@@ -195,12 +195,24 @@ error_t cpymo_assetloader_load_bg_pixels(void ** px, int * w, int * h, cpymo_str
 		loader->game_config->bgformat, loader->use_pkg_bg, &loader->pkg_bg, loader);
 }
 
+#if defined(CPYMO_MAC_LIBRARY_PREVIEW) && !defined(CPYMO_TOOL)
+extern bool cpymo_mac_sr_try(cpymo_backend_image *out, const void *src, int w, int h,
+                             int kind, cpymo_str name);
+#endif
+
 #ifndef CPYMO_TOOL
 error_t cpymo_assetloader_load_bg_image(cpymo_backend_image * img, int * w, int * h, cpymo_str name, const cpymo_assetloader * loader)
 {
 	void *pixels = NULL;
 	error_t err = cpymo_assetloader_load_bg_pixels(&pixels, w, h, name, loader);
 	CPYMO_THROW(err);
+
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    if (cpymo_mac_sr_try(img,pixels,*w,*h,false,name)) {
+        free(pixels);
+        return CPYMO_ERR_SUCC;
+    }
+#endif
 
 	err = cpymo_backend_image_load(
 		img,
@@ -235,6 +247,17 @@ static error_t cpymo_assetloader_load_image_with_mask(
 		asset_type, name, asset_ext,
 		use_pkg, pkg, loader);
 	CPYMO_THROW(err);
+
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    /* Legacy Symbian masks use a separate alpha compositing path. Keep it unmodified. */
+    const char *sr_mode=getenv("CPYMO_SUPER_RESOLUTION");
+    const bool try_chara=!strcmp(asset_type,"chara") && !cpymo_gameconfig_is_symbian(loader->game_config);
+    const bool try_ui=sr_mode && !strcmp(sr_mode,"auto") && !strcmp(asset_type,"system") && !(load_mask && cpymo_gameconfig_is_symbian(loader->game_config));
+    if ((try_chara || try_ui) && cpymo_mac_sr_try(img,pixels,*w,*h,try_chara?1:2,name)) {
+        free(pixels);
+        return CPYMO_ERR_SUCC;
+    }
+#endif
 
 	if (load_mask && cpymo_gameconfig_is_symbian(loader->game_config)) {
 		char *filename = (char *)malloc(name.len + 6);

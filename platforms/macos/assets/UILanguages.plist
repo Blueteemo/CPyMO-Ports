@@ -258,6 +258,14 @@ License: AGPL v3</string>
 		<string>Default (PingFang SC Regular)</string>
 		<key>（暂不可用）</key>
 		<string> (Unavailable)</string>
+		<key>超分辨率（2×）</key>
+		<string>Super Resolution (2×)</string>
+		<key>仅增强背景和立绘，下次启动游戏时生效</key>
+		<string>Enhances backgrounds and portraits. Applies when you next launch a game.</string>
+		<key>自动超分辨率</key>
+		<string>Automatic Super Resolution</string>
+		<key>随窗口大小增强画面，下次启动游戏时生效</key>
+		<string>Adapts to the window size. Applies the next time you launch a game.</string>
 	</dict>
 	<key>ja</key>
 	<dict>
@@ -515,6 +523,14 @@ License: AGPL v3</string>
 		<string>デフォルト（PingFang SC 標準）</string>
 		<key>（暂不可用）</key>
 		<string>（利用不可）</string>
+		<key>超分辨率（2×）</key>
+		<string>超解像（2×）</string>
+		<key>仅增强背景和立绘，下次启动游戏时生效</key>
+		<string>背景と立ち絵に適用。次回のゲーム起動時に反映</string>
+		<key>自动超分辨率</key>
+		<string>自動超解像</string>
+		<key>随窗口大小增强画面，下次启动游戏时生效</key>
+		<string>ウインドウの大きさに合わせて画質を向上。次回のゲーム起動時に反映</string>
 	</dict>
 	<key>zh-Hant</key>
 	<dict>
@@ -772,6 +788,14 @@ License: AGPL v3</string>
 		<string>預設（蘋方簡體 常規）</string>
 		<key>（暂不可用）</key>
 		<string>（暫不可用）</string>
+		<key>超分辨率（2×）</key>
+		<string>超解析度（2×）</string>
+		<key>仅增强背景和立绘，下次启动游戏时生效</key>
+		<string>僅增強背景和立繪，下次啟動遊戲時生效</string>
+		<key>自动超分辨率</key>
+		<string>自動超解析度</string>
+		<key>随窗口大小增强画面，下次启动游戏时生效</key>
+		<string>依視窗大小增強畫面，下次啟動遊戲時生效</string>
 	</dict>
 </dict>
 </plist>

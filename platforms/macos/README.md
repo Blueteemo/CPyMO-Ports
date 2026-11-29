@@ -1,10 +1,6 @@
 # CPyMO for macOS
 
-本目录记录经过本地验收的 **0.4.23** macOS 源码。包含四种界面语言、游戏字体设置、Retina 引擎界面与游戏库改进。这是开发分支，不代表已公开发版，其他平台不变。
-
-## 界面语言
-
-从「设置 → 通用」选择跟随系统、简体中文、繁體中文、English 或日本語。启动器即时切换；已经运行的游戏需重开，语言只影响 CPyMO 界面，不改游戏对白或字体。个别 macOS 管理的菜单项可能仍由系统语言决定。日语引擎文案沿用 [CPyMO for NDS 1.4.0](https://github.com/Blueteemo/CPyMO/blob/nds-v1.4.0/cpymo-backends/nds/source/ui-language-extra.h)。
+本目录记录 **0.4.19** macOS 本地测试版源码，不代表已经公开发版。游戏库延续 0.3.6 的原生工具栏，新增整排铺满、固定尺寸的图标格、滑动高亮及单行图标标题。其他平台不变。
 
 ## 在 Mac 上重建
 
@@ -24,4 +20,8 @@
 - 游戏库由千岚之夏（Blueteemo）开发，使用 SwiftUI 与 AppKit。
 - 引擎基于 [CPyMO Aria 1.1.9](https://github.com/Strrationalism/CPyMO/releases/tag/v1.1.9)。`source/engine/` 是本次 Mac 构建对应的源码，保留 Aria 许可证与第三方头文件内的原始署名。NDS、RG35XX、S60v3 仍使用各自的源目录。
 - Mac 应用图标沿用 NDS 桌面转换器图标，字标取自同项目的 RG35XX 开场图；见 [PyMO 图案来源](../../docs/third-party/PYMO-ICON-ATTRIBUTION.md)和 [原 MIT 许可](../../docs/third-party/PYMO-ORIGINAL-MIT-LICENSE.txt)。SDL2、FFmpeg 许可证分别在 `licenses/`。苹方从本机加载，不随源码或产物分发。
-- 分支不收录安装包、依赖压缩包、游戏、存档或预览数据。0.4.23 本地验收 ZIP 的 SHA-256：`b5f56d0988c08415b2d6821f3310f708bd0f74ee906ecbeae4efffa9bedf01ac`。该值仅标识验收包；重建后的签名与 ZIP 不要求逐字节相同。
+- 分支不收录安装包、依赖压缩包、游戏、存档或预览数据。对应本地验收包 `CPyMO-Mac-0.3.6.zip` 的 SHA-256：`1425efa49223fdd429ebfc306908d47d6fd11ff472b02c933fbc5d7636cb9da5`。该值只标识当时的包，不要求重建后的签名或 ZIP 逐字节相同。
+
+### macOS 0.4.24
+
+The sidebar wordmark is drawn as vector paths. Settings → General adds Automatic Super Resolution (off by default), applied on the next game launch. The arm64 engine uses system Accelerate to resample eligible background, portrait and in-game UI textures at load time, without sharpening. It preserves logical coordinates, uses bounded caches, and leaves text, video and transition masks unchanged.

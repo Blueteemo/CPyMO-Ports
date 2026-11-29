@@ -804,6 +804,11 @@ START:
 
 EXIT:
 	cpymo_engine_free(&engine);
+#ifdef CPYMO_MAC_LIBRARY_PREVIEW
+    extern void cpymo_mac_sr_clear(void);
+    cpymo_mac_sr_clear();
+#endif
+
 
 	extern void cpymo_input_free_joysticks();
 	cpymo_input_free_joysticks();
