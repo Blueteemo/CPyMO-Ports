@@ -14,7 +14,7 @@
 
 | 平台 | 当前版本 | 下载 |
 | --- | --- | --- |
-| **Windows 11** | 1.0.0 | [x64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-x64-Setup.exe) · [ARM64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-arm64-Setup.exe) |
+| **Windows 10 / 11** | 1.0.0 | [x64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-x64-Setup.exe)（Windows 10 21H2 或更新） · [ARM64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-arm64-Setup.exe)（仅 Windows 11） |
 | **macOS 27+（Apple Silicon）** | 1.0.0 | [下载 ZIP](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-macOS-Apple-Silicon.zip) |
 | **Symbian S60v3** | 1.1.1 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/s60v3-v1.1.1) |
 | **初代 RG35XX（GarlicOS）** | 1.1.0 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/v1.1.0) |
