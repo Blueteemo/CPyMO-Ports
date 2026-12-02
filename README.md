@@ -4,7 +4,7 @@
 
 # CPyMO Ports
 
-**CPyMO 视觉小说引擎的开源移植项目，支持 Symbian S60v3 与初代 RG35XX（GarlicOS）。**
+**CPyMO 视觉小说引擎的开源移植项目，支持 Windows、macOS、Symbian S60v3 和初代 RG35XX（GarlicOS）。**
 
 使用 Nintendo DS、DS Lite 或 DSi 的玩家，请前往 [CPyMO for NDS](https://github.com/Blueteemo/CPyMO)。
 
@@ -14,10 +14,20 @@
 
 | 平台 | 当前版本 | 下载 |
 | --- | --- | --- |
+| **Windows 11** | 1.0.0 | [x64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-x64-Setup.exe) · [ARM64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-arm64-Setup.exe) |
+| **macOS 27+（Apple Silicon）** | 1.0.0 | [下载 ZIP](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-macOS-Apple-Silicon.zip) |
 | **Symbian S60v3** | 1.1.1 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/s60v3-v1.1.1) |
 | **初代 RG35XX（GarlicOS）** | 1.1.0 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/v1.1.0) |
 
+桌面版更新说明、源码和校验值见 [桌面版发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/desktop-v1.0.0)。
+
 ## 安装与开始使用
+
+### 桌面版
+
+Windows 运行对应的安装程序，装好后从开始菜单打开 CPyMO；Intel / AMD 电脑选 x64，Windows on ARM 选 ARM64。macOS 解压后打开 `CPyMO.app`。在游戏库中可以添加单个游戏，也可以添加包含多个游戏的目录。安装包不含游戏。
+
+Windows 安装包未签名，macOS 应用未公证，首次打开时系统可能会提示。
 
 ### Symbian S60v3
 
@@ -43,6 +53,7 @@
 
 ## 源码、作者与许可证
 
-- 平台源码见 [Symbian S60v3](platforms/s60v3/engine/) 和 [RG35XX](platforms/rg35xx/)。[构建与 SDL 重链接](docs/BUILD.md)
-- 本移植基于 [CPyMO](https://github.com/Strrationalism/CPyMO)（Seng Jik 及贡献者），其基础引擎来自 [PyMO](https://github.com/pymo/pymo)（chen_xin_ming 及贡献者）。引擎和两端移植按 [AGPL-3.0](LICENSE) 发行，第三方组件保留各自的许可和署名。
+- 桌面版对应源码与许可证见 [桌面版发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/desktop-v1.0.0)。
+- 旧平台源码见 [Symbian S60v3](platforms/s60v3/engine/) 和 [RG35XX](platforms/rg35xx/)。[构建与 SDL 重链接](docs/BUILD.md)
+- 本移植基于 [CPyMO](https://github.com/Strrationalism/CPyMO)（Seng Jik 及贡献者），其基础引擎来自 [PyMO](https://github.com/pymo/pymo)（chen_xin_ming 及贡献者）。引擎和 S60v3、RG35XX 移植按 [AGPL-3.0](LICENSE) 发行，第三方组件保留各自的许可和署名。
 - 页首图案取材于 PyMO 原始应用图标。[PyMO 图案来源与署名](docs/third-party/PYMO-ICON-ATTRIBUTION.md)
