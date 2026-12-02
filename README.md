@@ -14,10 +14,12 @@
 
 | 平台 | 当前版本 | 下载 |
 | --- | --- | --- |
-| **Windows 10 / 11** | 1.0.0 | [x64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-x64-Setup.exe)（Windows 10 21H2 或更新） · [ARM64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-arm64-Setup.exe)（仅 Windows 11） |
+| **Windows 10 / 11** | 1.0.0 | [x64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-x64-Setup.exe) · [ARM64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-arm64-Setup.exe) |
 | **macOS 27+（Apple Silicon）** | 1.0.0 | [下载 ZIP](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-macOS-Apple-Silicon.zip) |
 | **Symbian S60v3** | 1.1.1 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/s60v3-v1.1.1) |
 | **初代 RG35XX（GarlicOS）** | 1.1.0 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/v1.1.0) |
+
+**Windows 系统要求：** x64 为 Windows 10 21H2 或更新；ARM64 仅支持 Windows 11。
 
 桌面版更新说明、源码和校验值见 [桌面版发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/desktop-v1.0.0)。
 
