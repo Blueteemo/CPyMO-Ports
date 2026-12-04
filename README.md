@@ -15,7 +15,7 @@
 | 平台 | 当前版本 | 下载 |
 | --- | --- | --- |
 | **Windows 10 / 11** | 1.0.0 | [x64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-x64-Setup.exe) · [ARM64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-arm64-Setup.exe) |
-| **macOS 27+（Apple Silicon）** | 1.0.0 | [下载 ZIP](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-macOS-Apple-Silicon.zip) |
+| **macOS 27+（Apple 芯片）** | 1.0.0 | [下载 DMG](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-macOS-Apple-Silicon.dmg) |
 | **Symbian S60v3** | 1.1.1 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/s60v3-v1.1.1) |
 | **初代 RG35XX（GarlicOS）** | 1.1.0 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/v1.1.0) |
 
@@ -27,7 +27,7 @@
 
 ### 桌面版
 
-Windows 运行对应的安装程序，装好后从开始菜单打开 CPyMO；Intel / AMD 电脑选 x64，Windows on ARM 选 ARM64。macOS 解压后打开 `CPyMO.app`。在游戏库中可以添加单个游戏，也可以添加包含多个游戏的目录。安装包不含游戏。
+Windows 运行对应的安装程序，装好后从开始菜单打开 CPyMO；Intel / AMD 电脑选 x64，Windows on ARM 选 ARM64。macOS 打开 DMG，将 CPyMO 拖入「应用程序」。在游戏库中可以添加单个游戏，也可以添加包含多个游戏的目录。安装包不含游戏。
 
 Windows 安装包未签名，macOS 应用未公证，首次打开时系统可能会提示。
 
