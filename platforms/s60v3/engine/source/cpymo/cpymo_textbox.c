@@ -181,6 +181,13 @@ void cpymo_textbox_draw(
             }
 #endif
             cpymo_backend_text ch = tb->chars_pool[char_index];
+#ifdef S60V3
+            if (drawtype == cpymo_backend_image_draw_type_text_say &&
+                tb->col.r == 0 && tb->col.g == 0 && tb->col.b == 0) {
+                cpymo_s60_text_draw_plain(ch, x_pos, y_pos, tb->col, tb->alpha);
+                continue;
+            }
+#endif
             cpymo_backend_text_draw(
                 ch, x_pos, y_pos, tb->col, tb->alpha, drawtype);
         }

@@ -62,15 +62,16 @@ cpymo_input cpymo_input_snapshot()
         keystate[SDLK_RCTRL];
 
 #ifdef S60V3
-    x.up |= keystate[SDLK_2] || keystate[SDLK_KP2];
-    x.down |= keystate[SDLK_8] || keystate[SDLK_KP8];
-    x.left |= keystate[SDLK_4] || keystate[SDLK_KP4];
-    x.right |= keystate[SDLK_6] || keystate[SDLK_KP6];
+    /* E63 printed digits, alongside the numeric keypad and D-pad. */
+    x.up |= keystate[SDLK_2] || keystate[SDLK_KP2] || keystate[SDLK_t];
+    x.down |= keystate[SDLK_8] || keystate[SDLK_KP8] || keystate[SDLK_b];
+    x.left |= keystate[SDLK_4] || keystate[SDLK_KP4] || keystate[SDLK_f];
+    x.right |= keystate[SDLK_6] || keystate[SDLK_KP6] || keystate[SDLK_h];
     /* The Symbian SDL cursor map emits Space for the left softkey. */
     const bool left_softkey = keystate[SDLK_SPACE] || keystate[SDLK_LMETA];
     x.ok = keystate[SDLK_RETURN] || keystate[SDLK_KP_ENTER] ||
-        keystate[SDLK_5] || keystate[SDLK_KP5] || (!engine.interpreter && left_softkey);
-    x.menu = left_softkey || keystate[SDLK_0] || keystate[SDLK_KP0] || s60_menu_key_pending;
+        keystate[SDLK_5] || keystate[SDLK_KP5] || keystate[SDLK_g] || (!engine.interpreter && left_softkey);
+    x.menu = left_softkey || keystate[SDLK_0] || keystate[SDLK_KP0] || keystate[SDLK_m] || s60_menu_key_pending;
     s60_menu_key_pending = false;
     x.cancel |= s60_cancel_key_pending;
     s60_cancel_key_pending = false;
@@ -78,8 +79,8 @@ cpymo_input cpymo_input_snapshot()
         x.ok |= x.cancel;
         x.cancel = false;
     }
-    x.skip |= keystate[SDLK_1] || keystate[SDLK_KP1];
-    x.toggle_auto = keystate[SDLK_3] || keystate[SDLK_KP3];
+    x.skip |= keystate[SDLK_1] || keystate[SDLK_KP1] || keystate[SDLK_r];
+    x.toggle_auto = keystate[SDLK_3] || keystate[SDLK_KP3] || keystate[SDLK_y];
     x.volume_down = keystate[SDLK_ASTERISK] || keystate[SDLK_KP_MULTIPLY];
     x.volume_up = keystate[SDLK_HASH];
 #else
