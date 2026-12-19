@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 R1=Path(os.environ['CPYMO_R1_ROOT']).resolve()
 SDK=R1/'toolchain/sdk-s60-fp1/epoc32';GCCE=R1/'toolchain/gcce-2005q1c'
 OUT=ROOT/'build';OUT.mkdir(exist_ok=True);(OUT/'logs').mkdir(exist_ok=True)
-PACKAGE_NAME='CPyMO_S60v3_1.1.1'
+PACKAGE_NAME='CPyMO_S60v3_1.1.2'
 FLAGS=['-std=gnu99','-O1','-mthumb','-march=armv5t','-mthumb-interwork','-msoft-float','-fno-unit-at-a-time','-nostdinc','-D__SYMBIAN32__','-D__GCCE__','-D__EPOC32__','-D__MARM__','-D__MARM_ARMV5__','-D__ARMV5__','-D__SUPPORT_CPP_EXCEPTIONS__','-include',str(SDK/'include/gcce/gcce.h'),'-DDISABLE_FFMPEG_AUDIO','-DCPYMO_S60_AUDIO','-DDISABLE_MOVIE','-DS60V3','-DCPYMO_S60_NATIVE_FONT','-DCPYMO_S60_DATA_DIR="C:/Data/CPyMO"','-DOPENC','-DSCREEN_BPP=16','-DEXIT_TO_GAME_SELECTOR','-Dalloca=__builtin_alloca','-DSTBI_NO_THREAD_LOCALS','-I'+str(R1/'cpymo_backend_arm_probe/include'),'-I'+str(SDK/'include/stdapis'),'-I'+str(SDK/'include'),'-I'+str(GCCE/'lib/gcc/arm-none-symbianelf/3.4.3/include')]
 LOG=[]
 def run(label,cmd,cwd=ROOT):
@@ -101,8 +101,8 @@ def main():
   assert src.is_file(),src
   staged=package/'payload'/src.name;staged.parent.mkdir(exist_ok=True);shutil.copy2(src,staged)
   payload.append({'source':str(staged),'destination':dest,'bytes':staged.stat().st_size,'sha256':hashlib.sha256(staged.read_bytes()).hexdigest()})
- (package/'EXPECTED_PAYLOAD.json').write_text(json.dumps({'version':'1.1.1','uid':'0xe93c60a3','files':payload},indent=2))
- pkg=['; Independent CPyMO S60v3 shared-resource release','&EN','#{"CPyMO"},(0xe93c60a3),1,1,1','%{"CPyMO contributors"}',':"CPyMO contributors"','[0x101F7961],0,0,0,{"S60ProductID"}','(0x20013851),1,7,0,{"P.I.P.S."}']+['"'+i['source']+'"-"'+i['destination']+'"' for i in payload]
+ (package/'EXPECTED_PAYLOAD.json').write_text(json.dumps({'version':'1.1.2','uid':'0xe93c60a3','files':payload},indent=2))
+ pkg=['; Independent CPyMO S60v3 shared-resource release','&EN','#{"CPyMO"},(0xe93c60a3),1,1,2','%{"CPyMO contributors"}',':"CPyMO contributors"','[0x101F7961],0,0,0,{"S60ProductID"}','(0x20013851),1,7,0,{"P.I.P.S."}']+['"'+i['source']+'"-"'+i['destination']+'"' for i in payload]
  (package/'cpymo_font_trial.pkg').write_text('\n'.join(pkg)+'\n')
  unsigned=package/(PACKAGE_NAME+'.sis')
  signed=package/(PACKAGE_NAME+'.sisx')

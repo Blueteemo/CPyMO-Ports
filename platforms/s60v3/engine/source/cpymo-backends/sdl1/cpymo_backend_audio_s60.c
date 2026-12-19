@@ -219,6 +219,8 @@ static size_t refill(s60_channel *c)
         size_t bytes_count=count*(unsigned)c->bits/8;
         size_t frame_bytes=(unsigned)c->channels*(unsigned)c->bits/8;
         size_t i;
+        /* Keep 16-bit PCM refills inside the 4096-byte scratch buffer. */
+        if (bytes_count>sizeof(bytes)) bytes_count=sizeof(bytes);
         if (bytes_count>remain) bytes_count=remain;
         bytes_count-=bytes_count%frame_bytes;
         bytes_count=read_cb(bytes,bytes_count,&c->reader);
