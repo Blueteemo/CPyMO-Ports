@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | **Windows 10 / 11** | 1.0.0 | [x64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-x64-Setup.exe) · [ARM64](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-Windows-arm64-Setup.exe) |
 | **macOS 27+（Apple 芯片）** | 1.0.0 | [下载 DMG](https://github.com/Blueteemo/CPyMO-Ports/releases/download/desktop-v1.0.0/CPyMO-1.0.0-macOS-Apple-Silicon.dmg) |
-| **Symbian S60v3** | 1.1.1 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/s60v3-v1.1.1) |
+| **Symbian S60v3** | 1.1.2 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/s60v3-v1.1.2) |
 | **初代 RG35XX（GarlicOS）** | 1.1.0 | [发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/v1.1.0) |
 
 **Windows 系统要求：** x64 为 Windows 10 21H2 或更新；ARM64 仅支持 Windows 11。
@@ -35,13 +35,13 @@ Windows 安装包未签名，macOS 应用未公证，首次打开时系统可能
 
 1. **先装 P.I.P.S.** 在手机上打开下载的 `.sis` 并安装。已装 1.7.0 或更新版本可跳过。[下载 P.I.P.S.（第三方镜像）](https://files.3zet.net/Operation%20Symbian/Libs%20and%20Tools/pips_s60_1_7_SS.sis)
    - 如果安装 P.I.P.S. 时提示证书尚未生效或已过期，请将手机日期临时调到 2015 年，装完后再改回当前日期。
-2. **再装 CPyMO。** 解压 CPyMO 安装包，在手机上打开其中的 `.sisx` 并安装。[前往 S60v3 发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/s60v3-v1.1.1)
+2. **再装 CPyMO。** 解压 CPyMO 安装包，在手机上打开其中的 `.sisx` 并安装。[前往 S60v3 发行页](https://github.com/Blueteemo/CPyMO-Ports/releases/tag/s60v3-v1.1.2)
 
 把游戏文件夹放进 `E:\Python\` 或 `C:\Data\Python\`，从手机菜单打开 CPyMO，选中游戏后按左软键进入。
 
 签名安装选项见包内说明。[P.I.P.S. 来源与 SHA-256](platforms/s60v3/engine/Dependencies/PIPS_1.7.0.txt)
 
-从 1.1.0 升级可直接覆盖安装，请保留原有游戏目录和存档。1.1.0 已在 Nokia E63 上验证。
+从 1.1.1 升级可直接覆盖安装，无需先卸载。请保留原有游戏目录和存档，建议安装前备份。
 
 游戏视频由系统播放器打开；播放完从播放器按返回键继续游戏。
 

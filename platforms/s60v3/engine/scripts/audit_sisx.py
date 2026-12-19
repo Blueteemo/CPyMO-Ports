@@ -10,7 +10,7 @@ canonical_startup = checked_startup()
 embedded_startup_sha256 = None
 R=Path(sys.argv[1]).resolve()
 expected=json.loads((R/'EXPECTED_PAYLOAD.json').read_text())
-p=R/(sys.argv[2] if len(sys.argv)>2 else 'CPyMO_S60v3_1.1.1.sisx');b=p.read_bytes()
+p=R/(sys.argv[2] if len(sys.argv)>2 else f"CPyMO_S60v3_{expected['version']}.sisx");b=p.read_bytes()
 def fields(data):
  out=[];o=0
  while o<len(data):
