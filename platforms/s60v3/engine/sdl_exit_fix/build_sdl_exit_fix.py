@@ -98,7 +98,8 @@ def main():
  new=new.replace('extern "C" int cpymo_s60_selector_mode();',
      'extern "C" int cpymo_s60_selector_mode();\n'
      'extern "C" int cpymo_s60_movie_active();\n'
-     'extern "C" void cpymo_s60_movie_note_background();')
+     'extern "C" void cpymo_s60_movie_note_background();\n'
+     'extern "C" void cpymo_s60_input_focus(bool);')
  exit_command='\tcase EEikCmdExit:\n\t\tSDL_Quit();'
  assert new.count(exit_command)==1
  new=new.replace(exit_command, '''\tcase EEikCmdExit:
@@ -136,6 +137,9 @@ def main():
  assert new.count(focus_event)==1
  new=new.replace(focus_event, focus_event+'''
 #ifdef S60V3
+	// Symbian SDL does not emit SDL_ACTIVEEVENT on this path. Clear queued
+	// engine presses here, including a lose/gain pair inside one SDL pump.
+	if (current_video) cpymo_s60_input_focus(aForeground != 0);
 	if (!aForeground && cpymo_s60_movie_active())
 	{
 		cpymo_s60_movie_note_background();

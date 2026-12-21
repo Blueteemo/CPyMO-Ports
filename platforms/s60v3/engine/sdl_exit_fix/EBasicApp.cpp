@@ -8,6 +8,7 @@ extern "C" int cpymo_s60_native_query_open();
 extern "C" int cpymo_s60_selector_mode();
 extern "C" int cpymo_s60_movie_active();
 extern "C" void cpymo_s60_movie_note_background();
+extern "C" void cpymo_s60_input_focus(bool);
 #endif
 #ifdef UIQ
 #include <quartzkeys.h>
@@ -1623,6 +1624,9 @@ void CEBasicAppUi::HandleForegroundEventL(TBool aForeground)
 {
 	iView->iForeground=aForeground;
 #ifdef S60V3
+	// Symbian SDL does not emit SDL_ACTIVEEVENT on this path. Clear queued
+	// engine presses here, including a lose/gain pair inside one SDL pump.
+	if (current_video) cpymo_s60_input_focus(aForeground != 0);
 	if (!aForeground && cpymo_s60_movie_active())
 	{
 		cpymo_s60_movie_note_background();
