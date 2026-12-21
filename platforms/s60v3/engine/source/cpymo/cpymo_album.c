@@ -644,10 +644,10 @@ static error_t cpymo_album_update(cpymo_engine *e, void *a, float dt)
 	enum cpymo_key_hold_result mouse_button_state = cpymo_key_hold_update(
 		e, &album->key_mouse_button, dt, e->input.mouse_button);
 
-	cpymo_key_pluse_update(&album->key_left, dt, e->input.left);
-	cpymo_key_pluse_update(&album->key_up, dt, e->input.up);
-	cpymo_key_pluse_update(&album->key_right, dt, e->input.right);
-	cpymo_key_pluse_update(&album->key_down, dt, e->input.down);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&album->key_left, dt, e, left);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&album->key_up, dt, e, up);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&album->key_right, dt, e, right);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&album->key_down, dt, e, down);
 
 	if (album->showing_cg) {
 		#ifndef LOW_FRAME_RATE

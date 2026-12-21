@@ -603,10 +603,10 @@ static error_t cpymo_config_ui_item_dec(cpymo_engine *e, cpymo_config_ui *ui, in
 static error_t cpymo_config_ui_update(cpymo_engine *e, float dt, void *sel)
 {
 	cpymo_config_ui *ui = (cpymo_config_ui *)cpymo_list_ui_data(e);
-	cpymo_key_pluse_update(&ui->left, dt, e->input.left);
-	cpymo_key_pluse_update(&ui->right, dt, e->input.right);
-	cpymo_key_pluse_update(&ui->ok, dt, e->input.ok);
-	cpymo_key_pluse_update(&ui->mouse_button, dt, e->input.mouse_button);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&ui->left, dt, e, left);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&ui->right, dt, e, right);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&ui->ok, dt, e, ok);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&ui->mouse_button, dt, e, mouse_button);
 
 	const int i = (int)cpymo_list_ui_encode_uint_node_dec(sel);
 

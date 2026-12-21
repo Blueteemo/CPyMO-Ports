@@ -93,8 +93,29 @@ void cpymo_engine_trim_memory(cpymo_engine *e);
 void cpymo_engine_request_redraw(cpymo_engine *engine);
 void cpymo_engine_exit(cpymo_engine *e);
 
+#ifdef S60V3
 #define CPYMO_INPUT_JUST_PRESSED(PENGINE, KEY) \
-	(!PENGINE->prev_input.KEY && PENGINE->input.KEY)
+	((PENGINE)->input.pressed.KEY || \
+	 (!(PENGINE)->input.event_driven.KEY && \
+	  !(PENGINE)->prev_input.KEY && (PENGINE)->input.KEY))
+#else
+#define CPYMO_INPUT_JUST_PRESSED(PENGINE, KEY) \
+	(!(PENGINE)->prev_input.KEY && (PENGINE)->input.KEY)
+#endif
+
+/* Preserve explicit S60 press edges, including consecutive taps whose release
+ * happened between updates. Other platforms retain their existing repeat path. */
+#ifdef S60V3
+#define CPYMO_KEY_PULSE_UPDATE_INPUT(PULSE, DT, ENGINE, KEY) do { \
+	if ((ENGINE)->input.event_driven.KEY) \
+		cpymo_key_pluse_update_event((PULSE), (DT), (ENGINE)->input.KEY, \
+			(ENGINE)->input.pressed.KEY, (ENGINE)->input.queued_navigation); \
+	else cpymo_key_pluse_update((PULSE), (DT), (ENGINE)->input.KEY); \
+} while (0)
+#else
+#define CPYMO_KEY_PULSE_UPDATE_INPUT(PULSE, DT, ENGINE, KEY) \
+	cpymo_key_pluse_update((PULSE), (DT), (ENGINE)->input.KEY)
+#endif
 
 #define CPYMO_INPUT_JUST_RELEASED(PENGINE, KEY) \
 	(PENGINE->prev_input.KEY && !PENGINE->input.KEY && \

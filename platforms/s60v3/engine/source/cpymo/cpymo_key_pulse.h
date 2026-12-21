@@ -51,6 +51,19 @@ static inline void cpymo_key_pluse_update(cpymo_key_pluse *p, float dt, bool pre
 	p->prev_pressed = pressed;
 }
 
+#ifdef S60V3
+/* The event queue owns press edges; the physical state still owns hold/release.
+ * A different queued action takes precedence over auto-repeat in this update. */
+static inline void cpymo_key_pluse_update_event(cpymo_key_pluse *p, float dt,
+	bool held, bool pressed, bool another_action)
+{
+	if (pressed) cpymo_key_pluse_init(p, false);
+	else if (held && !p->prev_pressed) p->prev_pressed = true;
+	cpymo_key_pluse_update(p, dt, held || pressed);
+	if (another_action && !pressed) p->output = false;
+}
+#endif
+
 static inline bool cpymo_key_pluse_output(cpymo_key_pluse *p)
 { return p->output; }
 
