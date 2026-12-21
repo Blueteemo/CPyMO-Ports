@@ -690,14 +690,13 @@ int main(int argc, char **argv)
 #endif
             case SDL_KEYDOWN:
 #ifdef S60V3
-                cpymo_s60_input_key_event(event.key.keysym.sym, event.type == SDL_KEYDOWN);
+                if (!cpymo_s60_input_key_event(event.key.keysym.sym,
+                        event.type == SDL_KEYDOWN)) break;
                 if (event.key.keysym.sym == SDLK_0 || event.key.keysym.sym == SDLK_KP0 ||
                     (s60_in_selector && event.key.keysym.sym == SDLK_m)) {
                     if (event.type != SDL_KEYDOWN || s60_exit_prompt_open ||
                         s60_exit_prompt_pending) break;
-                    if (!s60_in_selector)
-                        cpymo_s60_latch_menu_key();
-                    else if (!cpymo_s60_about_is_open()) {
+                    if (s60_in_selector && !cpymo_s60_about_is_open()) {
                         CPYMO_S60_TRACE("[S60] About shortcut: SDL key %d, scan %u.\n",
                             event.key.keysym.sym, event.key.keysym.scancode);
                         error_t about_err = cpymo_s60_about_open(&engine);
@@ -715,10 +714,6 @@ int main(int argc, char **argv)
                     !cpymo_s60_about_is_open() && !s60_exit_prompt_open &&
                     (event.key.keysym.sym == SDLK_ESCAPE || event.key.keysym.sym == SDLK_MENU))
                     s60_exit_prompt_pending = true;
-                if (event.type == SDL_KEYDOWN &&
-                    (event.key.keysym.sym == SDLK_ESCAPE || event.key.keysym.sym == SDLK_MENU) &&
-                    (!s60_in_selector || cpymo_s60_about_is_open() || s60_exit_prompt_open))
-                    cpymo_s60_latch_cancel_key();
                 if (event.type == SDL_KEYUP) break;
 #endif
 #ifdef TOGGLE_FULLSCREEN

@@ -24,12 +24,9 @@ int cpymo_s60_movie_result(int *status);
 void cpymo_s60_movie_close(void);
 void cpymo_s60_movie_resume_audio(struct cpymo_engine *engine);
 bool cpymo_s60_movie_take_time_reset(void);
-/* Preserve a tap that starts and ends before the next engine update. */
-void cpymo_s60_latch_menu_key(void);
-void cpymo_s60_latch_cancel_key(void);
-/* Feed SDL key events before taking the next engine snapshot. */
-void cpymo_s60_input_key_event(int key, bool down);
-/* Drop pending presses at a modal/game boundary; retain held-key suppression. */
+/* Feed ordered transitions. False also suppresses main-loop shortcuts. */
+bool cpymo_s60_input_key_event(int key, bool down);
+/* Drop engine and pending SDL keys; quarantine held keys until real key-up. */
 void cpymo_s60_input_reset(void);
 void cpymo_s60_input_focus(bool active);
 /* Native RFs trace at the normal-exit boundary, independent of stdio. */

@@ -18,26 +18,44 @@ int mouse_wheel = 0;
 
 #ifdef S60V3
 #include "cpymo_s60_app.h"
-static bool s60_menu_key_pending;
-static bool s60_cancel_key_pending;
-
-enum s60_press { S60_UP, S60_DOWN, S60_LEFT, S60_RIGHT, S60_OK };
-static unsigned char s60_initial_presses[32];
-static unsigned char *s60_presses = s60_initial_presses;
-static size_t s60_press_capacity = sizeof(s60_initial_presses);
-static size_t s60_press_head, s60_press_count;
+/* Keep physical presses AND releases in order. A release-driven choice must
+ * consume OK-up before any later navigation. Never merge queued input with
+ * SDL's final held state from the end of the event pump. */
+typedef struct { unsigned short key; bool down; } s60_key_event;
+static s60_key_event s60_initial_events[32];
+static s60_key_event *s60_events = s60_initial_events;
+static size_t s60_event_capacity = sizeof(s60_initial_events) / sizeof(*s60_initial_events);
+static size_t s60_event_head, s60_event_count;
 static bool s60_keys_down[SDLK_LAST];
+static bool s60_delivered_keys[SDLK_LAST];
+static bool s60_blocked_keys[SDLK_LAST];
 static bool s60_input_active = true;
+static unsigned long s60_input_epoch = 1;
 
 void cpymo_s60_input_reset(void)
 {
-    if (s60_presses != s60_initial_presses) free(s60_presses);
-    s60_presses = s60_initial_presses;
-    s60_press_capacity = sizeof(s60_initial_presses);
-    s60_press_head = s60_press_count = 0;
-    s60_menu_key_pending = s60_cancel_key_pending = false;
+    /* Native focus callbacks already run inside the pump. Do not pump again.
+     * Discard only keyboard records, leaving quit/resize/focus events intact.
+     * Account for discarded key-ups before quarantining still-held keys. */
+    SDL_Event pending;
+    while (SDL_PeepEvents(&pending, 1, SDL_GETEVENT,
+            SDL_EVENTMASK(SDL_KEYDOWN) | SDL_EVENTMASK(SDL_KEYUP)) > 0) {
+        const int key = pending.key.keysym.sym;
+        if (key >= 0 && key < SDLK_LAST)
+            s60_keys_down[key] = pending.type == SDL_KEYDOWN;
+    }
+    if (s60_events != s60_initial_events) free(s60_events);
+    s60_events = s60_initial_events;
+    s60_event_capacity = sizeof(s60_initial_events) / sizeof(*s60_initial_events);
+    s60_event_head = s60_event_count = 0;
     const Uint8 *keys = SDL_GetKeyState(NULL);
-    for (size_t i = 0; i < SDLK_LAST; ++i) s60_keys_down[i] = keys[i] != 0;
+    for (size_t i = 0; i < SDLK_LAST; ++i) {
+        s60_blocked_keys[i] = keys[i] != 0 || s60_keys_down[i];
+        s60_keys_down[i] = s60_blocked_keys[i];
+        s60_delivered_keys[i] = false;
+    }
+    /* A reset is not a physical key-up. Do not compare snapshots across it. */
+    if (++s60_input_epoch == 0) ++s60_input_epoch;
 }
 
 void cpymo_s60_input_focus(bool active)
@@ -46,96 +64,123 @@ void cpymo_s60_input_focus(bool active)
     cpymo_s60_input_reset();
 }
 
-void cpymo_s60_input_key_event(int key, bool down)
+static bool s60_game_key(int key)
 {
-    if (key < 0 || key >= SDLK_LAST || !s60_input_active) return;
+    switch (key) {
+    case SDLK_UP: case SDLK_2: case SDLK_KP2: case SDLK_t:
+    case SDLK_DOWN: case SDLK_8: case SDLK_KP8: case SDLK_b:
+    case SDLK_LEFT: case SDLK_4: case SDLK_KP4: case SDLK_f:
+    case SDLK_RIGHT: case SDLK_6: case SDLK_KP6: case SDLK_h:
+    case SDLK_RETURN: case SDLK_KP_ENTER: case SDLK_5: case SDLK_KP5: case SDLK_g:
+    case SDLK_SPACE: case SDLK_LMETA: case SDLK_ESCAPE: case SDLK_MENU:
+    case SDLK_0: case SDLK_KP0: case SDLK_m:
+    case SDLK_LSHIFT: case SDLK_RSHIFT: case SDLK_LCTRL: case SDLK_RCTRL:
+    case SDLK_1: case SDLK_KP1: case SDLK_r:
+    case SDLK_3: case SDLK_KP3: case SDLK_y:
+    case SDLK_ASTERISK: case SDLK_KP_MULTIPLY: case SDLK_HASH:
+        return true;
+    default: return false;
+    }
+}
+
+bool cpymo_s60_input_key_event(int key, bool down)
+{
+    if (key < 0 || key >= SDLK_LAST) return false;
     const bool was_down = s60_keys_down[key];
     s60_keys_down[key] = down;
-    if (!down || was_down) return; /* OS repeat is not another physical press. */
-
-    unsigned char action;
-    switch (key) {
-    case SDLK_UP: case SDLK_2: case SDLK_KP2: case SDLK_t: action = S60_UP; break;
-    case SDLK_DOWN: case SDLK_8: case SDLK_KP8: case SDLK_b: action = S60_DOWN; break;
-    case SDLK_LEFT: case SDLK_4: case SDLK_KP4: case SDLK_f: action = S60_LEFT; break;
-    case SDLK_RIGHT: case SDLK_6: case SDLK_KP6: case SDLK_h: action = S60_RIGHT; break;
-    case SDLK_RETURN: case SDLK_KP_ENTER:
-    case SDLK_5: case SDLK_KP5: case SDLK_g: action = S60_OK; break;
-    case SDLK_SPACE: case SDLK_LMETA:
-        if (engine.interpreter) {
-            s60_menu_key_pending = true;
-            return; /* In-game softkey still opens the menu, even for a short tap. */
+    if (s60_blocked_keys[key]) {
+        if (!down) s60_blocked_keys[key] = false;
+        return false;
+    }
+    if (!s60_input_active || was_down == down) return false;
+    if (!s60_game_key(key)) return true;
+    if (s60_event_count == s60_event_capacity) {
+        if (s60_event_capacity > (size_t)-1 / (2 * sizeof(*s60_events))) {
+            cpymo_s60_input_reset();
+            return false;
         }
-        action = S60_OK;
-        break;
-    default: return;
-    }
-
-    if (s60_press_count == s60_press_capacity) {
-        if (s60_press_capacity > (size_t)-1 / 2) return;
-        const size_t capacity = s60_press_capacity * 2;
-        unsigned char *presses = malloc(capacity);
-        if (!presses) {
-            fprintf(stderr, "[S60] Not enough memory to retain a key press.\n");
-            return;
+        const size_t capacity = s60_event_capacity * 2;
+        s60_key_event *events = malloc(capacity * sizeof(*events));
+        if (!events) {
+            fprintf(stderr, "[S60] Not enough memory to retain key transitions.\n");
+            cpymo_s60_input_reset();
+            return false;
         }
-        for (size_t i = 0; i < s60_press_count; ++i)
-            presses[i] = s60_presses[(s60_press_head + i) % s60_press_capacity];
-        if (s60_presses != s60_initial_presses) free(s60_presses);
-        s60_presses = presses;
-        s60_press_capacity = capacity;
-        s60_press_head = 0;
+        for (size_t i = 0; i < s60_event_count; ++i)
+            events[i] = s60_events[(s60_event_head + i) % s60_event_capacity];
+        if (s60_events != s60_initial_events) free(s60_events);
+        s60_events = events;
+        s60_event_capacity = capacity;
+        s60_event_head = 0;
     }
-    s60_presses[(s60_press_head + s60_press_count) % s60_press_capacity] = action;
-    ++s60_press_count;
+    const size_t tail = (s60_event_head + s60_event_count) % s60_event_capacity;
+    s60_events[tail].key = (unsigned short)key;
+    s60_events[tail].down = down;
+    ++s60_event_count;
+    return true;
 }
 
-static void s60_take_press(cpymo_input *input)
+static void s60_delivered_buttons(cpymo_input *x)
 {
-    if (!s60_press_count) return;
-    const unsigned char action = s60_presses[s60_press_head];
-    s60_press_head = (s60_press_head + 1) % s60_press_capacity;
-    --s60_press_count;
-    input->queued_navigation = true;
-    /* One ordered action per update: up/down together must not consume and
-     * lose one another in list widgets' mutually exclusive branches. */
-#define S60_PRESS(KEY) input->KEY = input->pressed.KEY = true
-    switch (action) {
-    case S60_UP: S60_PRESS(up); break;
-    case S60_DOWN: S60_PRESS(down); break;
-    case S60_LEFT: S60_PRESS(left); break;
-    case S60_RIGHT: S60_PRESS(right); break;
-    case S60_OK: S60_PRESS(ok); break;
+    const bool *k = s60_delivered_keys;
+    x->up = k[SDLK_UP] || k[SDLK_2] || k[SDLK_KP2] || k[SDLK_t];
+    x->down = k[SDLK_DOWN] || k[SDLK_8] || k[SDLK_KP8] || k[SDLK_b];
+    x->left = k[SDLK_LEFT] || k[SDLK_4] || k[SDLK_KP4] || k[SDLK_f];
+    x->right = k[SDLK_RIGHT] || k[SDLK_6] || k[SDLK_KP6] || k[SDLK_h];
+    const bool softkey = k[SDLK_SPACE] || k[SDLK_LMETA];
+    x->ok = k[SDLK_RETURN] || k[SDLK_KP_ENTER] || k[SDLK_5] ||
+        k[SDLK_KP5] || k[SDLK_g] || (!engine.interpreter && softkey);
+    x->cancel = k[SDLK_ESCAPE] || k[SDLK_MENU];
+    x->menu = softkey || k[SDLK_0] || k[SDLK_KP0] || k[SDLK_m];
+    if (engine.say.active && !cpymo_ui_enabled(&engine)) {
+        x->ok |= x->cancel;
+        x->cancel = false;
     }
-#undef S60_PRESS
+    x->hide_window = k[SDLK_LSHIFT] || k[SDLK_RSHIFT];
+    x->skip = k[SDLK_LCTRL] || k[SDLK_RCTRL] || k[SDLK_1] || k[SDLK_KP1] || k[SDLK_r];
+    x->toggle_auto = k[SDLK_3] || k[SDLK_KP3] || k[SDLK_y];
+    x->volume_down = k[SDLK_ASTERISK] || k[SDLK_KP_MULTIPLY];
+    x->volume_up = k[SDLK_HASH];
 }
 
-void cpymo_s60_latch_menu_key(void)
+static cpymo_input s60_input_snapshot(void)
 {
-    s60_menu_key_pending = true;
-}
-
-void cpymo_s60_latch_cancel_key(void)
-{
-    s60_cancel_key_pending = true;
+    cpymo_input x, before;
+    memset(&x, 0, sizeof(x));
+    memset(&before, 0, sizeof(before));
+    x.s60_input_epoch = s60_input_epoch;
+    x.s60_input_active = s60_input_active;
+    if (!s60_input_active) return x;
+    s60_delivered_buttons(&before);
+    if (s60_event_count) {
+        const s60_key_event event = s60_events[s60_event_head];
+        s60_event_head = (s60_event_head + 1) % s60_event_capacity;
+        --s60_event_count;
+        s60_delivered_keys[event.key] = event.down;
+        x.queued_navigation = true;
+    }
+    s60_delivered_buttons(&x);
+#define S60_EDGE(KEY) x.event_driven.KEY = true; x.pressed.KEY = !before.KEY && x.KEY
+    S60_EDGE(up); S60_EDGE(down); S60_EDGE(left); S60_EDGE(right);
+    S60_EDGE(ok); S60_EDGE(cancel); S60_EDGE(menu); S60_EDGE(skip);
+    S60_EDGE(hide_window); S60_EDGE(toggle_auto);
+    S60_EDGE(volume_down); S60_EDGE(volume_up);
+#undef S60_EDGE
+    return x;
 }
 #endif
 
 cpymo_input cpymo_input_snapshot() 
 { 
+#ifdef S60V3
+    return s60_input_snapshot();
+#else
     cpymo_input x;
     memset(&x, 0, sizeof(x));
-#ifdef S60V3
-    if (!s60_input_active) return x;
-#endif
 
 #if !(defined __WII__ || defined __PSP__)
 
     Uint8 *keystate = SDL_GetKeyState(NULL);
-#ifdef S60V3
-    x.event_driven.up = x.event_driven.down = true;
-    x.event_driven.left = x.event_driven.right = x.event_driven.ok = true;
-#endif
 
     x.left = keystate[SDLK_LEFT];
     x.right = keystate[SDLK_RIGHT];
@@ -159,30 +204,6 @@ cpymo_input cpymo_input_snapshot()
         keystate[SDLK_LCTRL] |
         keystate[SDLK_RCTRL];
 
-#ifdef S60V3
-    /* E63 printed digits, alongside the numeric keypad and D-pad. */
-    x.up |= keystate[SDLK_2] || keystate[SDLK_KP2] || keystate[SDLK_t];
-    x.down |= keystate[SDLK_8] || keystate[SDLK_KP8] || keystate[SDLK_b];
-    x.left |= keystate[SDLK_4] || keystate[SDLK_KP4] || keystate[SDLK_f];
-    x.right |= keystate[SDLK_6] || keystate[SDLK_KP6] || keystate[SDLK_h];
-    /* The Symbian SDL cursor map emits Space for the left softkey. */
-    const bool left_softkey = keystate[SDLK_SPACE] || keystate[SDLK_LMETA];
-    x.ok = keystate[SDLK_RETURN] || keystate[SDLK_KP_ENTER] ||
-        keystate[SDLK_5] || keystate[SDLK_KP5] || keystate[SDLK_g] || (!engine.interpreter && left_softkey);
-    x.menu = left_softkey || keystate[SDLK_0] || keystate[SDLK_KP0] || keystate[SDLK_m] || s60_menu_key_pending;
-    s60_menu_key_pending = false;
-    x.cancel |= s60_cancel_key_pending;
-    s60_cancel_key_pending = false;
-    if (engine.say.active && !cpymo_ui_enabled(&engine)) {
-        x.ok |= x.cancel;
-        x.cancel = false;
-    }
-    x.skip |= keystate[SDLK_1] || keystate[SDLK_KP1] || keystate[SDLK_r];
-    x.toggle_auto = keystate[SDLK_3] || keystate[SDLK_KP3] || keystate[SDLK_y];
-    x.volume_down = keystate[SDLK_ASTERISK] || keystate[SDLK_KP_MULTIPLY];
-    x.volume_up = keystate[SDLK_HASH];
-    s60_take_press(&x);
-#else
     int mouse_x, mouse_y;
     Uint8 mouse_button_state = SDL_GetMouseState(&mouse_x, &mouse_y);
 
@@ -197,7 +218,7 @@ cpymo_input cpymo_input_snapshot()
         x.mouse_x = mouse_x - (framebuffer->w - engine.gameconfig.imagesize_w) / 2;
         x.mouse_y = mouse_y - (framebuffer->h - engine.gameconfig.imagesize_h) / 2;    
     }
-#endif /* !S60V3: navigation keys must not compete with stale mouse coordinates. */
+
 #endif
     
 #ifdef __WII__
@@ -251,6 +272,7 @@ cpymo_input cpymo_input_snapshot()
     
 
     return x;
+#endif /* S60V3 */
 }
 
 
