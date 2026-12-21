@@ -470,6 +470,11 @@ error_t cpymo_engine_update(cpymo_engine *engine, float delta_time_sec, bool * r
 
 	engine->prev_input = engine->input;
 	engine->input = cpymo_input_snapshot();
+#ifdef S60V3
+    if (engine->input.s60_input_epoch != engine->prev_input.s60_input_epoch)
+        engine->prev_input = engine->input;
+    if (!engine->input.s60_input_active) return CPYMO_ERR_SUCC;
+#endif
 
 	if (!engine->prev_input.mouse_button && !engine->input.mouse_button)
 		engine->ignore_next_mouse_button_flag = false;

@@ -117,9 +117,16 @@ void cpymo_engine_exit(cpymo_engine *e);
 	cpymo_key_pluse_update((PULSE), (DT), (ENGINE)->input.KEY)
 #endif
 
+#ifdef S60V3
+#define CPYMO_INPUT_JUST_RELEASED(PENGINE, KEY) \
+    ((PENGINE)->input.s60_input_epoch == (PENGINE)->prev_input.s60_input_epoch && \
+     (PENGINE)->prev_input.KEY && !(PENGINE)->input.KEY && \
+     !(PENGINE)->ignore_next_mouse_button_flag)
+#else
 #define CPYMO_INPUT_JUST_RELEASED(PENGINE, KEY) \
 	(PENGINE->prev_input.KEY && !PENGINE->input.KEY && \
 	!PENGINE->ignore_next_mouse_button_flag)
+#endif
 
 static inline void cpymo_input_ignore_next_mouse_button_event(cpymo_engine *e)
 { e->ignore_next_mouse_button_flag = e->input.mouse_button; }
