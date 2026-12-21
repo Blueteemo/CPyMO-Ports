@@ -57,8 +57,32 @@ static void text_render(void *pixels, int *w, int *h, cpymo_str text,
 typedef struct {
     float baseline;
     size_t w, h;
+#ifdef S60V3
+    float ink[4];
+#endif
     uint8_t px[0];
 } cpymo_backend_text_impl;
+
+#ifdef S60V3
+static void cache_text_ink(cpymo_backend_text_impl *impl)
+{
+    size_t left = impl->w, right = 0, top = impl->h, bottom = 0;
+    for (size_t y = 0; y < impl->h; ++y) {
+        for (size_t x = 0; x < impl->w; ++x) {
+            if (!impl->px[y * impl->w + x]) continue;
+            if (x < left) left = x;
+            if (x + 1 > right) right = x + 1;
+            if (y < top) top = y;
+            bottom = y + 1;
+        }
+    }
+    impl->ink[0] = right ? (float)left : 0.0f;
+    impl->ink[1] = bottom ? (float)top - impl->baseline : 0.0f;
+    impl->ink[2] = right ? (float)right : (float)impl->w;
+    impl->ink[3] = bottom ? (float)bottom - impl->baseline : 0.0f;
+}
+
+#endif
 
 static error_t create_text(
     cpymo_backend_text *out, 
@@ -83,6 +107,9 @@ static error_t create_text(
     memset(impl->px, 0, w * h);
     
     text_render(impl->px, &w, &h, s, height, baseline, dialogue);
+#ifdef S60V3
+    cache_text_ink(impl);
+#endif
     *out = impl;
     *out_width = (float)w;
     return CPYMO_ERR_SUCC;
@@ -106,20 +133,7 @@ error_t cpymo_s60_dialogue_text_create(cpymo_backend_text *out, float *out_width
 void cpymo_s60_text_ink(cpymo_backend_text text, float bounds[4])
 {
     const cpymo_backend_text_impl *impl = (const cpymo_backend_text_impl *)text;
-    size_t left = impl->w, right = 0, top = impl->h, bottom = 0;
-    for (size_t y = 0; y < impl->h; ++y) {
-        for (size_t x = 0; x < impl->w; ++x) {
-            if (!impl->px[y * impl->w + x]) continue;
-            if (x < left) left = x;
-            if (x + 1 > right) right = x + 1;
-            if (y < top) top = y;
-            bottom = y + 1;
-        }
-    }
-    bounds[0] = right ? (float)left : 0.0f;
-    bounds[1] = bottom ? (float)top - impl->baseline : 0.0f;
-    bounds[2] = right ? (float)right : (float)impl->w;
-    bounds[3] = bottom ? (float)bottom - impl->baseline : 0.0f;
+    memcpy(bounds, impl->ink, sizeof(impl->ink));
 }
 
 #endif

@@ -27,6 +27,11 @@ bool cpymo_s60_movie_take_time_reset(void);
 /* Preserve a tap that starts and ends before the next engine update. */
 void cpymo_s60_latch_menu_key(void);
 void cpymo_s60_latch_cancel_key(void);
+/* Feed SDL key events before taking the next engine snapshot. */
+void cpymo_s60_input_key_event(int key, bool down);
+/* Drop pending presses at a modal/game boundary; retain held-key suppression. */
+void cpymo_s60_input_reset(void);
+void cpymo_s60_input_focus(bool active);
 /* Native RFs trace at the normal-exit boundary, independent of stdio. */
 void cpymo_s60_exit_stage(int stage);
 bool cpymo_s60_about_is_open(void);

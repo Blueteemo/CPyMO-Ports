@@ -2,6 +2,8 @@
 #include "../../cpymo/cpymo_engine.h"
 #include "../include/cpymo_backend_input.h"
 #include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include <SDL/SDL_events.h>
 
 #ifdef __WII__
@@ -19,6 +21,95 @@ int mouse_wheel = 0;
 static bool s60_menu_key_pending;
 static bool s60_cancel_key_pending;
 
+enum s60_press { S60_UP, S60_DOWN, S60_LEFT, S60_RIGHT, S60_OK };
+static unsigned char s60_initial_presses[32];
+static unsigned char *s60_presses = s60_initial_presses;
+static size_t s60_press_capacity = sizeof(s60_initial_presses);
+static size_t s60_press_head, s60_press_count;
+static bool s60_keys_down[SDLK_LAST];
+static bool s60_input_active = true;
+
+void cpymo_s60_input_reset(void)
+{
+    if (s60_presses != s60_initial_presses) free(s60_presses);
+    s60_presses = s60_initial_presses;
+    s60_press_capacity = sizeof(s60_initial_presses);
+    s60_press_head = s60_press_count = 0;
+    s60_menu_key_pending = s60_cancel_key_pending = false;
+    const Uint8 *keys = SDL_GetKeyState(NULL);
+    for (size_t i = 0; i < SDLK_LAST; ++i) s60_keys_down[i] = keys[i] != 0;
+}
+
+void cpymo_s60_input_focus(bool active)
+{
+    s60_input_active = active;
+    cpymo_s60_input_reset();
+}
+
+void cpymo_s60_input_key_event(int key, bool down)
+{
+    if (key < 0 || key >= SDLK_LAST || !s60_input_active) return;
+    const bool was_down = s60_keys_down[key];
+    s60_keys_down[key] = down;
+    if (!down || was_down) return; /* OS repeat is not another physical press. */
+
+    unsigned char action;
+    switch (key) {
+    case SDLK_UP: case SDLK_2: case SDLK_KP2: case SDLK_t: action = S60_UP; break;
+    case SDLK_DOWN: case SDLK_8: case SDLK_KP8: case SDLK_b: action = S60_DOWN; break;
+    case SDLK_LEFT: case SDLK_4: case SDLK_KP4: case SDLK_f: action = S60_LEFT; break;
+    case SDLK_RIGHT: case SDLK_6: case SDLK_KP6: case SDLK_h: action = S60_RIGHT; break;
+    case SDLK_RETURN: case SDLK_KP_ENTER:
+    case SDLK_5: case SDLK_KP5: case SDLK_g: action = S60_OK; break;
+    case SDLK_SPACE: case SDLK_LMETA:
+        if (engine.interpreter) {
+            s60_menu_key_pending = true;
+            return; /* In-game softkey still opens the menu, even for a short tap. */
+        }
+        action = S60_OK;
+        break;
+    default: return;
+    }
+
+    if (s60_press_count == s60_press_capacity) {
+        if (s60_press_capacity > (size_t)-1 / 2) return;
+        const size_t capacity = s60_press_capacity * 2;
+        unsigned char *presses = malloc(capacity);
+        if (!presses) {
+            fprintf(stderr, "[S60] Not enough memory to retain a key press.\n");
+            return;
+        }
+        for (size_t i = 0; i < s60_press_count; ++i)
+            presses[i] = s60_presses[(s60_press_head + i) % s60_press_capacity];
+        if (s60_presses != s60_initial_presses) free(s60_presses);
+        s60_presses = presses;
+        s60_press_capacity = capacity;
+        s60_press_head = 0;
+    }
+    s60_presses[(s60_press_head + s60_press_count) % s60_press_capacity] = action;
+    ++s60_press_count;
+}
+
+static void s60_take_press(cpymo_input *input)
+{
+    if (!s60_press_count) return;
+    const unsigned char action = s60_presses[s60_press_head];
+    s60_press_head = (s60_press_head + 1) % s60_press_capacity;
+    --s60_press_count;
+    input->queued_navigation = true;
+    /* One ordered action per update: up/down together must not consume and
+     * lose one another in list widgets' mutually exclusive branches. */
+#define S60_PRESS(KEY) input->KEY = input->pressed.KEY = true
+    switch (action) {
+    case S60_UP: S60_PRESS(up); break;
+    case S60_DOWN: S60_PRESS(down); break;
+    case S60_LEFT: S60_PRESS(left); break;
+    case S60_RIGHT: S60_PRESS(right); break;
+    case S60_OK: S60_PRESS(ok); break;
+    }
+#undef S60_PRESS
+}
+
 void cpymo_s60_latch_menu_key(void)
 {
     s60_menu_key_pending = true;
@@ -34,10 +125,17 @@ cpymo_input cpymo_input_snapshot()
 { 
     cpymo_input x;
     memset(&x, 0, sizeof(x));
+#ifdef S60V3
+    if (!s60_input_active) return x;
+#endif
 
 #if !(defined __WII__ || defined __PSP__)
 
     Uint8 *keystate = SDL_GetKeyState(NULL);
+#ifdef S60V3
+    x.event_driven.up = x.event_driven.down = true;
+    x.event_driven.left = x.event_driven.right = x.event_driven.ok = true;
+#endif
 
     x.left = keystate[SDLK_LEFT];
     x.right = keystate[SDLK_RIGHT];
@@ -83,6 +181,7 @@ cpymo_input cpymo_input_snapshot()
     x.toggle_auto = keystate[SDLK_3] || keystate[SDLK_KP3] || keystate[SDLK_y];
     x.volume_down = keystate[SDLK_ASTERISK] || keystate[SDLK_KP_MULTIPLY];
     x.volume_up = keystate[SDLK_HASH];
+    s60_take_press(&x);
 #else
     int mouse_x, mouse_y;
     Uint8 mouse_button_state = SDL_GetMouseState(&mouse_x, &mouse_y);

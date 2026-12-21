@@ -690,6 +690,7 @@ int main(int argc, char **argv)
 #endif
             case SDL_KEYDOWN:
 #ifdef S60V3
+                cpymo_s60_input_key_event(event.key.keysym.sym, event.type == SDL_KEYDOWN);
                 if (event.key.keysym.sym == SDLK_0 || event.key.keysym.sym == SDLK_KP0 ||
                     (s60_in_selector && event.key.keysym.sym == SDLK_m)) {
                     if (event.type != SDL_KEYDOWN || s60_exit_prompt_open ||
@@ -730,6 +731,12 @@ int main(int argc, char **argv)
                     }
                 }
 #endif
+                break;
+#endif
+#ifdef S60V3
+            case SDL_ACTIVEEVENT:
+                if (event.active.state & SDL_APPINPUTFOCUS)
+                    cpymo_s60_input_focus(event.active.gain != 0);
                 break;
 #endif
             case SDL_VIDEOEXPOSE: redraw_system = true; break;
