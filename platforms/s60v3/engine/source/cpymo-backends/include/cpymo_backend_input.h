@@ -3,6 +3,13 @@
 
 #include <stdbool.h>
 
+#ifdef S60V3
+typedef struct {
+	bool up, down, left, right, ok, cancel, skip, hide_window;
+	bool mouse_button, menu, toggle_auto, volume_down, volume_up;
+} cpymo_input_s60_buttons;
+#endif
+
 typedef struct {
 	float mouse_x;
 	float mouse_y;
@@ -25,6 +32,9 @@ typedef struct {
 	bool toggle_auto : 1;
 	bool volume_down : 1;
 	bool volume_up : 1;
+	/* A queued physical press is independent of the current held state. */
+	cpymo_input_s60_buttons pressed, event_driven;
+	bool queued_navigation;
 #endif
 } cpymo_input;
 
