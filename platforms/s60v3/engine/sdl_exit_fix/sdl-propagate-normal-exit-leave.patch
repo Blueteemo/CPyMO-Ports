@@ -1,6 +1,6 @@
 --- a/Symbian/EBasicApp.cpp
 +++ b/Symbian/EBasicApp.cpp
-@@ -1,4 +1,14 @@
+@@ -1,4 +1,15 @@
  #include "EBasicApp.h"
 +#include <basched.h>
 +
@@ -11,11 +11,12 @@
 +extern "C" int cpymo_s60_selector_mode();
 +extern "C" int cpymo_s60_movie_active();
 +extern "C" void cpymo_s60_movie_note_background();
++extern "C" void cpymo_s60_input_focus(bool);
 +#endif
  #ifdef UIQ
  #include <quartzkeys.h>
  #endif
-@@ -242,6 +252,9 @@
+@@ -242,6 +253,9 @@
  	switch(aCommand)
  	{
  	case EEikCmdExit:
@@ -25,7 +26,7 @@
  		SDL_Quit();
  		Exit();
  		// Exit here wont work since sdl is running at its own pace..
-@@ -397,6 +410,23 @@
+@@ -397,6 +411,23 @@
  	return EKeyWasNotConsumed;
  }
  
@@ -49,7 +50,7 @@
  #if defined (S60) || defined (S60V3) || defined (UIQ3) // Special multitap handling for non touch devices
  void CEBasicAppUi::HandleScreenDeviceChangedL()
  {
-@@ -413,6 +443,10 @@
+@@ -413,6 +444,10 @@
  
  	if(current_video != NULL)
  	{
@@ -60,7 +61,7 @@
  		EPOC_ReconfigureVideo(current_video);
  		ESDL_PushResizeEvent(iEikonEnv->ScreenDevice()->SizeInPixels());
  
-@@ -514,6 +548,10 @@
+@@ -514,6 +549,10 @@
  
  void CEBasicAppUi::UpdateAndRedrawScreenL()
  	{
@@ -71,7 +72,7 @@
  	UpdateScaleFactors();		
  	iView->ClearScreen();
  	ClearBackBuffer(current_video);
-@@ -761,12 +799,17 @@
+@@ -761,12 +800,17 @@
  		case 'p':
  		case EStdKeyNkp2:
  		case '2':
@@ -89,7 +90,7 @@
  		case 'F':
  		case 'f':
  		case EStdKeyNkp3:
-@@ -1283,6 +1326,89 @@
+@@ -1283,6 +1327,92 @@
  void CEBasicAppUi::HandleWsEventL(const TWsEvent& aEvent, CCoeControl* aDestination)
  {
  	TInt type= aEvent.Type();
@@ -173,13 +174,16 @@
 +		key.key.state = SDL_PRESSED;
 +		key.key.keysym.sym = SDLK_0;
 +		SDL_PushEvent(&key);
++		key.key.type = SDL_KEYUP;
++		key.key.state = SDL_RELEASED;
++		SDL_PushEvent(&key);
 +		return;
 +	}
 +#endif
  #ifdef UIQ3
  	CQikAppUi::HandleWsEventL(aEvent,aDestination);
  #else
-@@ -1342,6 +1468,10 @@
+@@ -1342,6 +1472,10 @@
  #if defined (UIQ) || defined (S80) || defined (S90) || defined (S60)
  	iEikonEnv->FsSession().Share(RSessionBase::EExplicitAttach);
  #endif
@@ -190,11 +194,14 @@
  	SDL_Quit();
  #ifndef OPENC
  	CloseSTDLIB();
-@@ -1492,6 +1622,15 @@
+@@ -1492,6 +1626,18 @@
  void CEBasicAppUi::HandleForegroundEventL(TBool aForeground)
  {
  	iView->iForeground=aForeground;
 +#ifdef S60V3
++	// Symbian SDL does not emit SDL_ACTIVEEVENT on this path. Invalidate queued
++	// engine and SDL keys here, including loss/regain inside one SDL pump.
++	if (current_video) cpymo_s60_input_focus(aForeground != 0);
 +	if (!aForeground && cpymo_s60_movie_active())
 +	{
 +		cpymo_s60_movie_note_background();
@@ -206,7 +213,7 @@
  #if defined (S60) || defined (S60V3)
  	CAknAppUi::HandleForegroundEventL(aForeground);
  	
-@@ -1532,8 +1671,39 @@
+@@ -1532,8 +1678,39 @@
  	}
  	else
  	{
@@ -246,7 +253,7 @@
  	}
  #endif
  
-@@ -1557,6 +1727,9 @@
+@@ -1557,6 +1734,9 @@
  void CEBasicAppUi::SetConfig()
  {
  	SDL_PrivateVideoData* priv = current_video->hidden;
@@ -256,7 +263,7 @@
  	iConfig->WriteInt("Video","InputMode",priv->iInputMode);
  	iConfig->WriteInt("Video","LeftButtonCode1",priv->iLeftButtonCode1);
  	iConfig->WriteInt("Video","LeftButtonCode2",priv->iLeftButtonCode2);
-@@ -1574,7 +1747,11 @@
+@@ -1574,7 +1754,11 @@
  void CEBasicAppUi::GetConfig(SDL_VideoDevice* aDevice)
  {
  	SDL_PrivateVideoData* priv = aDevice->hidden;
@@ -268,7 +275,7 @@
  	priv->iInputMode =(TInputModes) iConfig->ReadInt("Video", "InputMode", ECursorKeys);
  	priv->iLeftButtonCode1 =(TInputModes) iConfig->ReadInt("Video", "LeftButtonCode1", KDefaultLeftButtonCode1);
  	priv->iLeftButtonCode2 =(TInputModes) iConfig->ReadInt("Video", "LeftButtonCode2", KDefaultLeftButtonCode2);
-@@ -1584,6 +1761,13 @@
+@@ -1584,6 +1768,13 @@
  #elif defined (S80) || defined(S90)|| defined (UIQ)
  	priv->iSX0Mode = iConfig->ReadInt("Video","ScreenMode",0);
  #else // (S60) (S60V3)
@@ -282,7 +289,7 @@
  	if(fileExist)
  		{
  		priv->iSX0Mode = iConfig->ReadInt("Video","ScreenMode", ESX0Stretched|ESX0Flipped);
-@@ -1592,6 +1776,7 @@
+@@ -1592,6 +1783,7 @@
  		{
  		priv->iSX0Mode = priv->EPOC_ScreenSize.iWidth > priv->EPOC_ScreenSize.iHeight?ESX0Stretched|ESX0Flipped|ESX0Portrait:ESX0Stretched|ESX0Flipped;
  		}

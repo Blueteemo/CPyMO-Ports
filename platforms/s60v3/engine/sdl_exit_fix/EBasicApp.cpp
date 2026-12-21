@@ -1407,6 +1407,9 @@ void CEBasicAppUi::HandleWsEventL(const TWsEvent& aEvent, CCoeControl* aDestinat
 		key.key.state = SDL_PRESSED;
 		key.key.keysym.sym = SDLK_0;
 		SDL_PushEvent(&key);
+		key.key.type = SDL_KEYUP;
+		key.key.state = SDL_RELEASED;
+		SDL_PushEvent(&key);
 		return;
 	}
 #endif
@@ -1624,8 +1627,8 @@ void CEBasicAppUi::HandleForegroundEventL(TBool aForeground)
 {
 	iView->iForeground=aForeground;
 #ifdef S60V3
-	// Symbian SDL does not emit SDL_ACTIVEEVENT on this path. Clear queued
-	// engine presses here, including a lose/gain pair inside one SDL pump.
+	// Symbian SDL does not emit SDL_ACTIVEEVENT on this path. Invalidate queued
+	// engine and SDL keys here, including loss/regain inside one SDL pump.
 	if (current_video) cpymo_s60_input_focus(aForeground != 0);
 	if (!aForeground && cpymo_s60_movie_active())
 	{

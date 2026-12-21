@@ -6,7 +6,10 @@ The menu-input fix also rebuilds `EBasicApp.o` so the actual Symbian
 `HandleForegroundEventL` callback calls `cpymo_s60_input_focus`. This SDL port
 does not emit `SDL_ACTIVEEVENT` on that path. Queue cleanup must therefore happen
 at the native callback, even when focus is lost and regained inside one event
-pump. The existing exit, video handoff and landscape behavior is retained.
+pump. The reset drains pending SDL keyboard events and quarantines held keys
+until a physical key-up. An input epoch prevents resets from becoming release
+edges. Synthetic Fn+0 supplies a complete down/up pair. The existing exit,
+video handoff and landscape behavior is retained.
 
 `build_sdl_exit_fix.py` reproduces the checked-in `EBasicApp.cpp`. For source
 replay, apply `sdl-input-focus.patch` after the historical 1.1.2 combined patch in

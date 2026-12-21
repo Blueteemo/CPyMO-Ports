@@ -90,6 +90,9 @@ def main():
 \t\tkey.key.state = SDL_PRESSED;
 \t\tkey.key.keysym.sym = SDLK_0;
 \t\tSDL_PushEvent(&key);
+\t\tkey.key.type = SDL_KEYUP;
+\t\tkey.key.state = SDL_RELEASED;
+\t\tSDL_PushEvent(&key);
 \t\treturn;
 \t}
 #endif
@@ -137,8 +140,8 @@ def main():
  assert new.count(focus_event)==1
  new=new.replace(focus_event, focus_event+'''
 #ifdef S60V3
-	// Symbian SDL does not emit SDL_ACTIVEEVENT on this path. Clear queued
-	// engine presses here, including a lose/gain pair inside one SDL pump.
+	// Symbian SDL does not emit SDL_ACTIVEEVENT on this path. Invalidate queued
+	// engine and SDL keys here, including loss/regain inside one SDL pump.
 	if (current_video) cpymo_s60_input_focus(aForeground != 0);
 	if (!aForeground && cpymo_s60_movie_active())
 	{
