@@ -32,9 +32,11 @@ typedef struct {
 	bool toggle_auto : 1;
 	bool volume_down : 1;
 	bool volume_up : 1;
-	/* A queued physical press is independent of the current held state. */
+	/* Ordered transitions; never infer releases across a reset epoch. */
 	cpymo_input_s60_buttons pressed, event_driven;
 	bool queued_navigation;
+	bool s60_input_active;
+	unsigned long s60_input_epoch;
 #endif
 } cpymo_input;
 
