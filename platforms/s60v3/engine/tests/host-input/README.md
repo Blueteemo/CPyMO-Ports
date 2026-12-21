@@ -1,10 +1,10 @@
 # S60v3 input regression
 
-The original Python PyMO `Keyboard` keeps `_downs` separately from held state.
-This regression exercises the same distinction through the S60 SDL backend and
-the real configuration/list/movie UIs. Only SDL physical key state and the
-external system player are controlled by test doubles. It is not a phone or
-video-decoder compatibility test.
+The backend retains physical key-down **and** key-up transitions in order.
+It delivers one transition per update, including release-only updates, rather
+than mixing a queued press with SDL's final state at the end of a pump. The
+first direction press is immediate; holds retain the original 500 ms / 50 ms
+repeat timings. Widget layouts, fonts, assets and key mappings are unchanged.
 
 On a host with a C compiler, SDL 1.2 headers and `libSDL-1.2.so.0`:
 
@@ -14,34 +14,39 @@ bash platforms/s60v3/engine/tests/host-input/run.sh \
   /usr/include /tmp/cpymo-test-output
 ```
 
-The include argument is the directory containing `SDL/SDL.h`. The runner creates
-a private output directory, copies the existing fonts there and generates the
-startup header from the unchanged canonical PNG. It never accesses real games.
+The include argument contains `SDL/SDL.h`. Output is private to the run; tests
+use the unchanged fonts/startup image and never open actual games/user saves.
+For ASan/UBSan set `CPYMO_TEST_SANITIZERS=1`. Only if the host cannot run
+LeakSanitizer, use `ASAN_OPTIONS=detect_leaks=0` (other checks remain enabled).
 
-For AddressSanitizer/UndefinedBehaviorSanitizer, set
-`CPYMO_TEST_SANITIZERS=1`. In environments using ptrace, LeakSanitizer is not
-supported; set `ASAN_OPTIONS=detect_leaks=0` there. This disables only leak
-scanning, not bounds/use-after-free checks.
+## Covered behavior
 
-Covered behaviors:
+- Short, repeated and opposite-direction taps, numeric/E63 aliases, overlapping
+  aliases, duplicate OS key-downs, 1000 queued taps and original repeat timing.
+- Real configuration UI adjustment/confirmation, persistence and reloading.
+- Real release-driven selection updater: observed OK-down, then OK-up before
+  Down, confirms row 0; the opposite order confirms row 1. Complete short OK
+  taps work, and two taps yield independent releases to the real textbox reader.
+- Physical short cancel cancels on release. Dialogue cancel-to-OK retains press
+  and release edges. The short in-game left softkey opens the menu on release.
+- Actual SDL pending key records posted before native loss/regain are discarded
+  before delivery; unrelated events and fresh navigation/confirmation survive.
+- Modal, focus and movie resets quarantine held keys beyond the repeat delay.
+  A real key-up rearms the key without triggering a release action.
+- Focus loss/regain cannot synthesize confirmation, cancel or shortcut releases.
+  Snapshots carry an input epoch; engine updates stop while input is inactive.
+- The actual movie UI returns to its parent without carrying pending or held
+  input across the player boundary.
 
-- A complete down/up before the next update still produces one action.
-- Consecutive identical taps and alternating directions retain their order.
-- Numeric keypad/E63 aliases preserve their existing actions; duplicate OS
-  key-downs are not additional physical presses.
-- The first press is immediate, with the existing 500 ms / 50 ms repeat timing.
-- A fresh queued action takes priority over a competing held-key repeat.
-- 1000 queued taps survive buffer growth and circular-buffer reuse.
-- Setting changes, confirmation, saving/reloading and cancel-on-release work.
-- Modal, focus and actual movie-UI return boundaries discard pending actions.
-- The in-game left softkey remains a menu action, including a short tap.
+## Native integration
 
-The native Symbian foreground callback additionally invokes the reset because
-this SDL port does not emit `SDL_ACTIVEEVENT` on that path. Its source is rebuilt
-by `sdl_exit_fix/build_sdl_exit_fix.py`; rebuild SDL when building this change.
+`main.c` respects rejected events before processing selector shortcuts. Native
+Symbian foreground notifications call `cpymo_s60_input_focus`, because this SDL
+port does not emit `SDL_ACTIVEEVENT` on that path. Reset drains keyboard events
+without recursively pumping native events. Rebuild SDL with
+`sdl_exit_fix/build_sdl_exit_fix.py`. Synthetic Fn+0 supplies a complete down/up
+pair and follows the same ordered path as physical keys.
 
-Layout validation is separate from input tests: the existing host-backlog suite
-was run against the base and changed trees with the same fonts/assets. All seven
-generated BMP fixtures matched byte for byte (settings, save/load and history).
-The existing startup-asset tests and SDL background/normal-exit tests also pass.
-These checks do not replace physical-device latency measurements.
+Host tests execute the backend and consumers with controlled SDL hardware state
+and system-player results. They do not execute Symbian's Window Server; E63
+acceptance is a separate device check.
