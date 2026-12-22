@@ -1,0 +1,12 @@
+--- a/SDL-1.2.14_ag/Symbian/EBasicApp.cpp
++++ b/SDL-1.2.14_ag/Symbian/EBasicApp.cpp
+@@ -10,0 +11 @@
++extern "C" void cpymo_s60_input_focus(bool);
+@@ -1408,0 +1410,3 @@
++		key.key.type = SDL_KEYUP;
++		key.key.state = SDL_RELEASED;
++		SDL_PushEvent(&key);
+@@ -1625,0 +1630,3 @@
++	// Symbian SDL does not emit SDL_ACTIVEEVENT on this path. Invalidate queued
++	// engine and SDL keys here, including loss/regain inside one SDL pump.
++	if (current_video) cpymo_s60_input_focus(aForeground != 0);

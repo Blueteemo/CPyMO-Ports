@@ -273,6 +273,9 @@ error_t cpymo_engine_init(cpymo_engine *out, const char *gamedir)
 		printf("[Error] Global save data broken! %s\n", cpymo_error_message(err));
 	}
 
+#ifdef S60V3
+	cpymo_s60_input_reset();
+#endif
 	out->input = out->prev_input = cpymo_input_snapshot();
 	out->ignore_next_mouse_button_flag = out->input.mouse_button;
 
@@ -312,6 +315,7 @@ error_t cpymo_engine_s60_init_from_list(cpymo_engine *out, const char *gamedir,
 void cpymo_engine_free(cpymo_engine *engine)
 {
 #ifdef S60V3
+    cpymo_s60_input_reset();
     if (engine->restore_file) fclose(engine->restore_file);
 #endif
 	while (engine->ui) cpymo_ui_exit(engine);
@@ -466,6 +470,11 @@ error_t cpymo_engine_update(cpymo_engine *engine, float delta_time_sec, bool * r
 
 	engine->prev_input = engine->input;
 	engine->input = cpymo_input_snapshot();
+#ifdef S60V3
+    if (engine->input.s60_input_epoch != engine->prev_input.s60_input_epoch)
+        engine->prev_input = engine->input;
+    if (!engine->input.s60_input_active) return CPYMO_ERR_SUCC;
+#endif
 
 	if (!engine->prev_input.mouse_button && !engine->input.mouse_button)
 		engine->ignore_next_mouse_button_flag = false;

@@ -16,6 +16,7 @@
 #include <cpymo_font_trial.rsg>
 #include "../source/cpymo-backends/sdl1/cpymo_s60_diagnostics.h"
 extern "C" int SDL_main(int argc, char **argv);
+extern "C" void cpymo_s60_input_reset(void);
 
 static TBool native_query_open;
 static int diagnostics_enabled;
@@ -62,6 +63,7 @@ static int run_native_query(const TDesC& prompt, const TDesC* continueText, cons
     TInt resource_offset = 0;
     TInt result = 0;
     const char* kind = continueText ? "MO" : "exit";
+    cpymo_s60_input_reset();
     native_query_open = ETrue;
     TRAPD(error,
         resource_offset = env->AddResourceFileL(resource);
@@ -74,6 +76,7 @@ static int run_native_query(const TDesC& prompt, const TDesC* continueText, cons
         result = dialog->ExecuteLD(continueText ? R_CPYMO_LEGACY_MO_QUERY : R_CPYMO_EXIT_QUERY);
     );
     native_query_open = EFalse;
+    cpymo_s60_input_reset();
     if (resource_offset) env->DeleteResourceFile(resource_offset);
     if (error != KErrNone)
         printf("[S60] Native %s query failed: %d.\n", kind, error);
@@ -175,7 +178,7 @@ public:
             else
                 setvbuf(stdout, log_buffer, _IOFBF, sizeof(log_buffer));
         }
-        printf("[App] CPyMO S60v3 1.1.2 startup.\n");
+        printf("[App] CPyMO S60v3 1.2.2 startup.\n");
         char program[]="cpymo";char *args[]={program,0};
         int result=SDL_main(1,args);
         cpymo_s60_exit_stage(3);

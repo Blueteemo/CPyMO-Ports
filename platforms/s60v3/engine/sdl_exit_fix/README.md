@@ -1,5 +1,22 @@
 # CPyMO S60v3 — propagate the native application-exit leave
 
+## Pending-input reset on foreground changes
+
+The menu-input fix also rebuilds `EBasicApp.o` so the actual Symbian
+`HandleForegroundEventL` callback calls `cpymo_s60_input_focus`. This SDL port
+does not emit `SDL_ACTIVEEVENT` on that path. Queue cleanup must therefore happen
+at the native callback, even when focus is lost and regained inside one event
+pump. The reset drains pending SDL keyboard events and quarantines held keys
+until a physical key-up. An input epoch prevents resets from becoming release
+edges. Synthetic Fn+0 supplies a complete down/up pair. The existing exit,
+video handoff and landscape behavior is retained.
+
+`build_sdl_exit_fix.py` reproduces the checked-in `EBasicApp.cpp`. For source
+replay, apply `sdl-input-focus.patch` after the historical 1.1.2 combined patch in
+`linked-source/`; the historical verification JSON remains a record of 1.1.2,
+not a checksum for newly rebuilt libraries. Input regression instructions are
+in `../tests/host-input/README.md`.
+
 ## Actual failure evidence
 
 The parent-controlled final2 run proved RFs stages 1–4 complete, hence SDL_main returns and both stdout fflush calls return. C exit failed to terminate the target process. The following final3 run used the native AppUi HandleCommandL(EEikCmdExit) path; stages 1–5 completed, while no stage6 returned. Kernel:trace showed the native `KLeaveExit` value -1003 started and was trapped, but no CPyMO main-thread termination. This is a swallowed native exit signal, not an unresolved guess about fflush or a forced host stop.

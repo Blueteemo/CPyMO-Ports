@@ -9,10 +9,17 @@ output_parent=$(realpath "$2")
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 out=$(mktemp -d "$output_parent/cpymo-s60-backlog.XXXXXXXX")
 mkdir -p "$out/fonts"
+python3 - "$root/assets/startup.png" "$out" <<'PYSTARTUP'
+import pathlib, sys
+image = pathlib.Path(sys.argv[1]).read_bytes()
+(pathlib.Path(sys.argv[2]) / 'cpymo_s60_startup_image.h').write_text(
+    'static const unsigned char cpymo_s60_startup_png[] = {' +
+    ','.join(map(str, image)) + '};\n')
+PYSTARTUP
 cp "$root"/assets/fonts/{default.otf,story-pixel.ttf,story-fusion-12.ttf} "$out/fonts/"
 flags=(-std=gnu99 -O1 -DS60V3 -DSCREEN_BPP=16 -DDISABLE_FFMPEG_AUDIO -DDISABLE_AUDIO
     -DDISABLE_MOVIE -DEXIT_TO_GAME_SELECTOR -DSTBI_NO_THREAD_LOCALS
-    "-DCPYMO_S60_DATA_DIR=\"$out\"" -I"$sdl_include" -I"$root/source")
+    "-DCPYMO_S60_DATA_DIR=\"$out\"" -I"$sdl_include" -I"$root/source" -I"$out")
 cc "${flags[@]}" -Dmain=cpymo_unused_application_main \
     -c "$root/source/cpymo-backends/sdl1/main.c" -o "$out/main.o"
 files=()

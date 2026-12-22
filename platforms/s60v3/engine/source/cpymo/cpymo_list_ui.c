@@ -340,8 +340,8 @@ static error_t cpymo_list_ui_update(cpymo_engine *e, void *ui_data, float d)
 		cpymo_engine_request_redraw(e);
 	}
 
-	cpymo_key_pluse_update(&ui->key_up, d, e->input.up);
-	cpymo_key_pluse_update(&ui->key_down, d, e->input.down);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&ui->key_up, d, e, up);
+	CPYMO_KEY_PULSE_UPDATE_INPUT(&ui->key_down, d, e, down);
 
 	bool just_press_up = cpymo_key_pluse_output(&ui->key_up);
 	bool just_press_down = cpymo_key_pluse_output(&ui->key_down);

@@ -3,6 +3,9 @@
 #include "cpymo_engine.h"
 #include <stdlib.h>
 #include <assert.h>
+#ifdef S60V3
+#include "../cpymo-backends/sdl1/cpymo_s60_app.h"
+#endif
 
 typedef struct cpymo_ui {
 	cpymo_ui_updater update;
@@ -25,6 +28,9 @@ error_t cpymo_ui_enter(void ** out_uidata, cpymo_engine *e, size_t ui_data_size,
 	*out_uidata = ui + 1;
 
 	e->ui = ui;
+#ifdef S60V3
+	cpymo_s60_input_reset();
+#endif
 	cpymo_input_ignore_next_mouse_button_event(e);
 
 	cpymo_engine_request_redraw(e);
@@ -39,6 +45,9 @@ void cpymo_ui_exit(cpymo_engine *e)
 	e->ui->deleter(e, e->ui + 1);
 	free(e->ui);
 	e->ui = prev_ui;
+#ifdef S60V3
+	cpymo_s60_input_reset();
+#endif
 
 	cpymo_input_ignore_next_mouse_button_event(e);
 	cpymo_engine_request_redraw(e);

@@ -359,8 +359,8 @@ error_t cpymo_select_img_update(cpymo_engine *e, cpymo_select_img *o, float dt)
     if (o->confirmed_image_menu) return CPYMO_ERR_SUCC;
 #endif
 	if (o->selections) {
-		cpymo_key_pluse_update(&o->key_up, dt, e->input.up);
-		cpymo_key_pluse_update(&o->key_down, dt, e->input.down);
+		CPYMO_KEY_PULSE_UPDATE_INPUT(&o->key_up, dt, e, up);
+		CPYMO_KEY_PULSE_UPDATE_INPUT(&o->key_down, dt, e, down);
 
 		if (cpymo_key_pluse_output(&o->key_down)) {
 			cpymo_select_img_move(o, 1);
